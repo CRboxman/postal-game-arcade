@@ -2,7 +2,7 @@
 
 const {get,load,save,audioReady,tone,audioControl}=Play;
 const surface=get("counter");
-const pen=surface.getContext("2d");
+const workshop=TeaStage.create(surface);
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const herbs = {
   black:{name:"红茶",color:"#a64d36"},
@@ -94,10 +94,10 @@ function freshShift(){
 }
 function fit(){
   const box=surface.getBoundingClientRect();
-  const scale=Math.min(devicePixelRatio||1,1.75);
+  const scale=Math.min(Math.max(devicePixelRatio||1,1.4),1.75);
   const width=Math.round(box.width*scale),height=Math.round(box.height*scale);
   if(width<1||height<1||(width===canvasSize.width&&height===canvasSize.height))return;
-  surface.width=width;surface.height=height;canvasSize.width=width;canvasSize.height=height;
+  workshop.resize(width,height);canvasSize.width=width;canvasSize.height=height;
 }
 new ResizeObserver(fit).observe(surface);
 fit();
@@ -260,9 +260,7 @@ for(const key of ["steep","pour"]){
 surface.addEventListener("pointerdown",event=>{
   if(event.button!==0||mode!=="work")return;
   const bounds=surface.getBoundingClientRect();
-  const x=(event.clientX-bounds.left)*400/bounds.width;
-  const y=(event.clientY-bounds.top)*620/bounds.height;
-  const tool=y>=295&&y<=393 ? (x<=113?"steep":x>=303?"pour":null) : null;
+  const tool=workshop.hit((event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height);
   if(tool&&beginHold(tool,event.pointerId)){
     surface.setPointerCapture(event.pointerId);
     event.preventDefault();
@@ -419,12 +417,13 @@ function tick(dt){
 
 function render(){
   if(!canvasSize.width||typeof TeaStage==="undefined")return;
-  pen.setTransform(canvasSize.width/400,0,0,canvasSize.height/620,0,0);
+
   const visual=delivery;
-  TeaStage.draw(pen,400,620,{time,day,guest:order().guest,strength:tea.strength,
+  workshop.draw({time,day,guest:order().guest,strength:tea.strength,
     volume:tea.volume,steeping:held?.key==="steep",pouring:held?.key==="pour",
     tip:tea.tip,bud:tea.bud,base:tea.base,selected:tea.selected,temperature:tea.temperature,
-    delivery:visual?.timeout?0:clamp((visual?.elapsed||0)/.76,0,1),
+    delivery:visual?.timeout?0:clamp((visual?.elapsed||0)/1.03,0,1),
+    arrival:mode==="work"?shift.elapsed:1,departure:visual?.elapsed||0,
     reaction:visual?.posted?(visual.happy?1:-1):0,
     payment:visual?.price&&visual.posted?clamp((visual.elapsed-.78)/.74,.001,1):0,
     theme:profile.theme, reducedMotion:reduceMotion});

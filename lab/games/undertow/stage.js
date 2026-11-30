@@ -8,46 +8,13 @@ const UndertowStage = (() => {
     {x:252,y:535,speed:-13,n:7,scale:1.28,phase:5.7}
   ];
   const nearFronds = [
-    [9,545,4,.2,6],[4,425,3,2.4,5],[382,557,-5,4.1,5],[401,405,-3,1.7,6],
-    [391,596,-4,3.8,7],[4,330,3,5.2,3],[389,226,-2,3.9,3]
+    [10,548,1,.2,6],[4,360,1,2.1,4],[394,554,-1,4.1,6],
+    [400,390,-1,1.7,3],[395,245,-1,3.9,5]
   ];
 
   function disc(g,x,y,r) {
     g.beginPath();
     g.arc(x,y,r,0,Math.PI*2);
-  }
-
-  function column(g,t,index,color) {
-    const x=60+index*67+Math.sin(t*.33+index*.73)*25;
-    const light=g.createLinearGradient(0,-25,0,385);
-    light.addColorStop(0,color);
-    light.addColorStop(.6,"#5ddbec19");
-    light.addColorStop(1,"#64e5e500");
-    g.fillStyle=light;
-    g.beginPath();
-    g.moveTo(x-12,-34);
-    g.bezierCurveTo(x+12,95,x-22,252,x-30,394);
-    g.lineTo(x+112,394);
-    g.bezierCurveTo(x+45,246,x+25,114,x-2,-34);
-    g.fill();
-  }
-
-  function caustic(g,t) {
-    // Broken highlights of surface ripples. Keep contrast away from danger markers.
-    g.lineWidth=.85;
-    for(let row=0;row<5;row++) {
-      g.strokeStyle="rgba(151,250,234,"+(0.155-row*.025)+")";
-      g.beginPath();
-      const y=row*18+4;
-      for(let i=0;i<=32;i++) {
-        const x=i*14-17;
-        const val=y+Math.sin(x*.034+t*.92+row*1.8)*6+Math.sin(x*.059-t*.53+row*2.1)*3;
-        if(i===0) g.moveTo(x,val);
-        else if((i+row)%7===0) g.moveTo(x,val);
-        else g.lineTo(x,val);
-      }
-      g.stroke();
-    }
   }
 
   function shoals(g,t,biome) {
@@ -74,15 +41,12 @@ const UndertowStage = (() => {
 
   const biomes = [
     {sea:["#206d86","#104663","#08243b"], bed:["#123e55","#1d5c6a"], rock:["#1b3047","#345166","#50737a"], flora:["#63b79c","#b88e91"]},
-    {sea:["#304e78","#1d365b","#112439"], bed:["#263554","#3b5672"], rock:["#202a43","#354a68","#786f86"], flora:["#87b6ae","#bc9592"]},
-    {sea:["#3b465d","#332d4b","#1e1c33"], bed:["#372d45","#5a4058"], rock:["#25263c","#50435a","#9a777e"], flora:["#bc8fba","#e8a47f"]}
+    {sea:["#486077","#283452","#151b33"], bed:["#2e3557","#545977"], rock:["#262e45","#3f4867","#817b92"], flora:["#87b6ae","#bc9592"]},
+    {sea:["#574752","#3f2c43","#231a32"], bed:["#493146","#795164"], rock:["#2d2840","#533e52","#a67975"], flora:["#bc8fba","#e8a47f"]}
   ];
   const ridges = Array.from({length:19},(_,i)=>Math.sin(i*2.835)*Math.cos(i*.61)*8);
   const waterbit = Array.from({length:100},(_,i)=>({
     x:((i*139.154)%400), y:(i*79.526)%600, a:i*.428, size:(i%4)+1
-  }));
-  const ridgeGarnish = Array.from({length:72},(_,i)=>({
-    y:4+(i*52.11)%592, offset:4+(i*7.7)%47, span:3+(i*5.3)%17, index:i
   }));
   const n = (value, min, max) => Math.min(max,Math.max(min,value));
 
@@ -93,127 +57,222 @@ const UndertowStage = (() => {
       +(ridges[from]*(1-t)+ridges[from+1]*t)+Math.max(0,Math.sin(y*.019+biome)*9);
     return side===0?body:400-body;
   }
-  function hullBounds(y,biome) { return [shore(y,0,biome)+9,shore(y,1,biome)-9]; }
+  const vesselOutline = [
+    [-8,-24],[8,-24],[-23,-8],[23,-8],[-23,8],[23,8],[-18,16],[18,16],[0,24]
+  ];
+  function hullBounds(y,biome,heading) {
+    if(heading===undefined)return [shore(y,0,biome)+9,shore(y,1,biome)-9];
+    const cos=Math.cos(heading),sin=Math.sin(heading);
+    let left=-Infinity,right=Infinity;
+    for(const [x,offsetY] of vesselOutline){
+      const dx=x*cos-offsetY*sin;
+      const sideY=y+x*sin+offsetY*cos;
+      left=Math.max(left,shore(sideY,0,biome)-dx+1.5);
+      right=Math.min(right,shore(sideY,1,biome)-dx-1.5);
+    }
+    return [left,right];
+  }
 
   function polygon(g,pts) {
     g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
     for(let j=1;j<pts.length;j++)g.lineTo(pts[j][0],pts[j][1]);
     g.closePath();
   }
-  function cliff(g,biome,side) {
-    const palette=biomes[biome], sign=side?-1:1, edge=side?408:-8;
-    const pts=Array.from({length:20},(_,i)=>[shore(i*34,side,biome),i*34]);
-    g.fillStyle="#121a2a";
-    polygon(g,[[edge,0],...pts.map(([x,y])=>[x+sign*13,y+7]),[edge,646]]);g.fill();
-    g.fillStyle=palette.rock[0];
-    polygon(g,[[edge,0],...pts,[edge,646]]);g.fill();
-    g.lineJoin="bevel";
-    for(let i=0;i<pts.length-1;i++){
-      const [x,y]=pts[i], [x2,y2]=pts[i+1], extent=(i%3)*4+12;
-      g.fillStyle=palette.rock[i%2===0?1:2];
-      g.globalAlpha=i%2===0?.9:.39;
-      polygon(g,[[x,y],[x2,y2],[x2-sign*extent,y2-8],[x-sign*(extent+5),y+4]]);
-      g.fill();
-      g.globalAlpha=1;
-      g.strokeStyle=palette.rock[2]+"82";g.lineWidth=1.3;
-      g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();
-    }
-    for(const piece of ridgeGarnish) {
-      const {y,offset,span,index}=piece;
-      if(index%2!==side)continue;
-      const x=shore(y,side,biome)-sign*offset;
-      g.globalAlpha=.26+(index%4)*.11;
-      g.fillStyle=palette.rock[index%3];g.fillRect(Math.round(x),Math.round(y),Math.ceil(span),3+(index%3));
-      if(index%5!==0||y<72)continue;
-      g.globalAlpha=.77;
-      g.fillStyle=palette.flora[index%2];
-      for(let j=0;j<3;j++) {
-        const stem=3+j*2;
-        g.fillRect(Math.round(x+sign*j*3),Math.round(y-stem),2,stem+2);
-      }
-    }
-    g.globalAlpha=1;
+  const seabeds = new Map();
+  const viewHeight = 600;
+  const landmarks = [
+    [[65,157,24],[337,271,17],[62,411,22],[343,535,18]],
+    [[60,130,25],[77,278,42],[316,444,34],[315,521,21]],
+    [[62,197,23],[325,303,34],[67,457,31],[342,545,28]]
+  ];
+  function noise(seed) {
+    const wave=Math.sin(seed*6.84317+49.135)*43758.5453;
+    return wave-Math.floor(wave);
+  }
+  function sweep(g,x,y,rx,ry,color) {
+    g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();
   }
 
-  function wreck(g,x,y,w,h,theme) {
-    g.save();g.translate(x,y);g.rotate(theme===1?-.22:.13);
-    g.fillStyle="#0c1e2e90";g.fillRect(5,8,w,h);
-    g.fillStyle="#35495d";g.strokeStyle="#5d7384";g.lineWidth=1;
-    polygon(g,[[0,5],[w-6,0],[w,h-4],[w-7,h],[3,h-3]]);g.fill();g.stroke();
-    for(let i=0;i<h;i+=8){
-      g.strokeStyle=i%16?"#6382976f":"#26384fa8";g.beginPath();g.moveTo(4,i+3);g.lineTo(w-6,i+1);g.stroke();
+  function strata(g,biome,side) {
+    const palette=biomes[biome], sign=side?-1:1, edge=side?408:-8;
+    const ridge=Array.from({length:35},(_,i)=>{
+      const y=i*18-5;
+      return [shore(y,side,biome),y];
+    });
+    const bands=[{shift:24,drop:28,ink:palette.bed[0],fade:.76},
+      {shift:12,drop:15,ink:palette.rock[0],fade:.97},{shift:0,drop:0,ink:palette.rock[1],fade:1}];
+    for(const band of bands){
+      g.globalAlpha=band.fade;
+      g.fillStyle=band.ink;
+      polygon(g,[[edge,-20],...ridge.map(([x,y])=>[x+sign*band.shift,y+band.drop]),[edge,640]]);g.fill();
     }
-    g.fillStyle="#1b2c42";g.fillRect(3,9,w-8,7);
-    g.fillStyle=theme===2?"#d8876486":"#77d1bc94";
-    for(let i=7;i<w-4;i+=8) g.fillRect(i,11,3,2);
+    g.globalAlpha=1;
+    for(let i=0;i<ridge.length-1;i++){
+      const [x,y]=ridge[i],[x2,y2]=ridge[i+1], width=8+noise(i+side*6)*24;
+      g.fillStyle=i%4===0?palette.rock[2]:palette.rock[0];
+      g.globalAlpha=.20+noise(i*2+biome)*.45;
+      polygon(g,[[x-2*sign,y],[x2,y2],[x2-width*sign,y2+9],[x-width*.64*sign,y+6]]);g.fill();
+      g.strokeStyle=palette.rock[2];g.lineWidth=.75;
+      g.beginPath();g.moveTo(x-sign*3,y+2);g.lineTo(x2-sign*7,y2-2);g.lineTo(x2-sign*width,y2+6);g.stroke();
+    }
+    g.globalAlpha=1;
+    for(let i=0;i<108;i++){
+      const y=noise(i*1.4+side*11)*viewHeight,x=shore(y,side,biome)-sign*(4+28*noise(i+48));
+      const height=1+noise(i+80)*5,width=2+noise(i+70)*9;
+      sweep(g,x,y,width,height,i%3===0?palette.rock[2]+"52":palette.rock[0]+"70");
+    }
+  }
+
+  function reefFans(g,x,y,size,biome,seed) {
+    const palette=biomes[biome];
+    g.save();g.translate(x,y);g.scale(size/32,size/32);
+    sweep(g,3,5,29,9,"#04192695");
+    for(let i=0;i<8;i++) {
+      const angle=-2.8+i*.34,len=15+noise(seed+i)*26;
+      const dx=Math.cos(angle)*len,dy=Math.sin(angle)*len;
+      g.strokeStyle=palette.flora[i%2]+"b0";g.lineWidth=1.8+noise(i+seed*9)*1.9;
+      g.beginPath();g.moveTo(0,6);g.quadraticCurveTo(dx*.33,dy*.84,dx,dy);g.stroke();
+      for(const side of [-1,1]) {
+        g.beginPath();g.moveTo(dx*.46,dy*.69);g.quadraticCurveTo(dx*.64+side*7,dy*.88+3,dx*.69+side*10,dy*1.08);g.stroke();
+        sweep(g,dx*.69+side*10,dy*1.08,1.3,1.7,palette.flora[i%2]);
+      }
+      sweep(g,dx,dy,1.4,1.8,palette.flora[i%2]);
+    }
     g.restore();
   }
 
-  function cavity(g,t,biome) {
-    const p=biomes[biome];
-    for(let j=0;j<9;j++){
-      const y=104+j*54, x=(j%2===0?83:302)+Math.sin(j*6.5)*18;
-      g.fillStyle=p.bed[0]+"96";
-      polygon(g,[[x-43,y],[x-21,y-7],[x+16,y-4],[x+48,y+4],[x+27,y+11],[x-20,y+10]]);
-      g.fill();
-      g.strokeStyle=p.bed[1]+"81";g.lineWidth=1;
-      g.beginPath();g.moveTo(x-26,y+1);g.quadraticCurveTo(x,y-6,x+28,y+3);g.stroke();
+  function wreck(g,x,y,size,seed) {
+    g.save();g.translate(x,y);g.rotate(seed*.47-.5);g.scale(size/32,size/32);
+    sweep(g,4,7,24,38,"#11172cb0");
+    const steel=g.createLinearGradient(-16,0,20,0);
+    steel.addColorStop(0,"#3d5869");steel.addColorStop(.54,"#283646");steel.addColorStop(1,"#101d2b");
+    g.fillStyle=steel;
+    polygon(g,[[-13,-36],[7,-32],[14,-19],[11,22],[2,36],[-17,23],[-19,-21]]);g.fill();
+    g.strokeStyle="#6e8a90";g.lineWidth=1.8;g.lineCap="round";
+    for(let y=-27;y<=25;y+=8) {
+      g.beginPath();g.moveTo(-17,y-3);g.quadraticCurveTo(-3,y+7,11,y);g.stroke();
+      g.strokeStyle=y%3?"#61797d":"#aa8b72";
     }
-    if(biome===1){wreck(g,56,267,44,77,biome);wreck(g,305,474,55,43,biome);}
-    if(biome===2){
-      for(const [x,y] of [[63,373],[341,215],[333,529]]){
-        g.fillStyle="#e36d5725";disc(g,x,y,30+Math.sin(t*.8+y)*7);g.fill();
-        g.fillStyle="#bd6e626b";disc(g,x,y,13);g.fill();
-      }
+    g.lineWidth=2.1;g.strokeStyle="#90a69a";
+    g.beginPath();g.moveTo(-13,-35);g.lineTo(-9,19);g.lineTo(2,35);g.stroke();
+    for(let i=0;i<10;i++) {
+      const y=(noise(i+seed*5)-.5)*63,x=(noise(i*2+14)-.5)*32;
+      sweep(g,x,y,2.4,1.2,i%3?"#bb956c92":"#73b6af9e");
     }
+    g.restore();
+  }
+
+  function chimney(g,x,y,size,seed) {
+    g.save();g.translate(x,y);g.scale(size/32,size/32);
+    sweep(g,1,9,28,13,"#24142792");
+    const mineral=g.createLinearGradient(-16,-16,14,15);
+    mineral.addColorStop(0,"#9e665e");mineral.addColorStop(.45,"#593b4b");mineral.addColorStop(1,"#2f233e");
+    g.fillStyle=mineral;
+    polygon(g,[[-23,13],[-16,3],[-13,-22],[-7,-29],[-2,-20],[0,3],[17,10],[24,18],[4,22],[-15,20]]);g.fill();
+    sweep(g,-9,-25,6,3,"#dea385");sweep(g,-9,-26,3.4,1.7,"#43263c");
+    for(let i=0;i<6;i++){
+      const x=-14+noise(i+seed)*12,y=-20+noise(i+25)*39;
+      g.fillStyle=i%2?"#d38c6978":"#bd665c81";g.fillRect(x,y,1.4,4+noise(i)*8);
+    }
+    g.restore();
+  }
+
+  function makeSeabed(biome) {
+    const layer=document.createElement("canvas");layer.width=800;layer.height=1200;
+    const g=layer.getContext("2d");g.scale(2,2);
+    const palette=biomes[biome],water=g.createLinearGradient(0,0,84,viewHeight);
+    palette.sea.forEach((ink,i)=>water.addColorStop(i/2,ink));
+    g.fillStyle=water;g.fillRect(0,0,400,viewHeight);
+    const pockets=biome===0?[[94,307,105,92],[315,460,112,125]]:
+      biome===1?[[142,264,130,74],[292,477,102,132]]:[[118,324,107,90],[305,449,96,112]];
+    for(const [x,y,rx,ry] of pockets){
+      g.save();g.translate(x,y);g.scale(rx,ry);
+      const floor=g.createRadialGradient(0,0,.13,0,0,1);
+      floor.addColorStop(0,palette.bed[1]+"b7");
+      floor.addColorStop(.52,palette.bed[1]+"31");floor.addColorStop(1,palette.bed[1]+"00");
+      g.fillStyle=floor;g.fillRect(-1,-1,2,2);g.restore();
+    }
+    // Broken sediment contours establish a bottom plane between the two banks.
+    g.lineCap="round";
+    for(let i=0;i<78;i++){
+      const y=i*8+noise(i+2)*7, x=15+noise(i+8)*187, w=40+noise(i*2+biome)*166;
+      g.strokeStyle=i%3===0?palette.bed[1]+"68":palette.bed[0]+"8c";
+      g.lineWidth=.6+noise(i*3+biome)*1.8;
+      g.beginPath();g.moveTo(x,y);
+      g.bezierCurveTo(x+w*.34,y-16,x+w*.68,y+7,x+w,y-8);g.stroke();
+    }
+    for(let i=0;i<2850;i++){
+      const x=noise(i+37)*400,y=noise(i+61)*viewHeight, radius=.28+noise(i+89)*1.5;
+      g.fillStyle=i%5===0?palette.flora[0]+"3c":i%3===0?palette.rock[2]+"44":"#03172534";
+      g.fillRect(x,y,radius*1.8,radius);
+    }
+    strata(g,biome,0);strata(g,biome,1);
+    for(const [i,[x,y,r]] of landmarks[biome].entries()){
+      if(biome===0) reefFans(g,x,y,r,biome,i*9);
+      else if(biome===1) wreck(g,x,y,r,i);
+      else chimney(g,x,y,r,i*9);
+    }
+    const depth=g.createLinearGradient(0,0,0,viewHeight);
+    depth.addColorStop(0,"#03142600");depth.addColorStop(.52,"#04132621");depth.addColorStop(1,"#080c2362");
+    g.fillStyle=depth;g.fillRect(0,0,400,viewHeight);
+    return layer;
   }
 
   function background(g,w,h,t,biome) {
-    const p=biomes[biome];
-    const gradient=g.createLinearGradient(0,0,0,h);
-    p.sea.forEach((c,i)=>gradient.addColorStop(i*.5,c));
-    g.fillStyle=gradient;g.fillRect(0,0,w,h);
-    cavity(g,t,biome);
-    g.save();
-    g.globalCompositeOperation="screen";
-    const color=biome===2?"#ffc2ac36":biome===1?"#a7d9ff45":"#8bf4df58";
-    for(let i=0;i<4;i++) column(g,t,i,color);
-    caustic(g,t);
-    g.restore();
-    shoals(g,t,biome);
+    if(!seabeds.has(biome))seabeds.set(biome,makeSeabed(biome));
+    g.drawImage(seabeds.get(biome),0,0,w,h);
+    const surface=g.createRadialGradient(164+Math.sin(t*.4)*29,-76,10,182,8,h*.65);
+    surface.addColorStop(0,biome===2?"#e8ac9b5e":"#b9ffee75");
+    surface.addColorStop(.58,"#5cafd82e");surface.addColorStop(1,"#6ae6e900");
+    g.fillStyle=surface;g.fillRect(0,0,w,h);
+    if(biome===0)shoals(g,t,biome);
     for(const dot of waterbit) {
-      const y=((dot.y-t*(4+dot.size*2.1))%h+h)%h;
-      const x=dot.x+Math.sin(dot.a+t*.4)*12;
-      g.fillStyle=dot.size===1?"#6dddef2e":"#addcee27";
-      g.fillRect(Math.round(x),Math.round(y),dot.size*.67,dot.size*.67);
+      const y=((dot.y-t*(3+dot.size*1.4))%h+h)%h;
+      const x=dot.x+Math.sin(dot.a+t*.4)*8;
+      g.fillStyle=dot.size===1?"#64b6bd2f":"#c3e8d32c";
+      g.fillRect(x,y,dot.size*.55,dot.size*.55);
     }
-    cliff(g,biome,0);cliff(g,biome,1);
-    const vignette=g.createRadialGradient(w*.5,h*.19,h*.09,w*.51,h*.47,h*.66);
-    vignette.addColorStop(0,"#07132500");vignette.addColorStop(1,"#080d2a4c");
-    g.fillStyle=vignette;g.fillRect(0,0,w,h);
+  }
+
+  function searchlight(g,ship,biome,scanning) {
+    if(!ship)return;
+    g.save();g.translate(ship.x,ship.y);g.rotate(ship.heading);
+    const beam=g.createLinearGradient(0,15,0,171);
+    beam.addColorStop(0,"#fffacebd");beam.addColorStop(.29,biome===2?"#ffc89a60":"#d4fff07d");
+    beam.addColorStop(.74,biome===2?"#fad39139":"#8cf4e62e");beam.addColorStop(1,"#84ffed00");
+    g.fillStyle=beam;
+    g.beginPath();g.moveTo(-8,12);g.quadraticCurveTo(-26,74,-61,155);
+    g.quadraticCurveTo(0,185,61,155);g.quadraticCurveTo(26,74,8,12);g.closePath();
+    g.clip();g.globalCompositeOperation="screen";g.fillRect(-62,10,124,170);
+    // Reuse the lit material from the same world position.
+    g.rotate(-ship.heading);g.translate(-ship.x,-ship.y);
+    g.globalAlpha=scanning?.24:.10;
+    g.drawImage(seabeds.get(biome),0,0,400,viewHeight);
+    g.restore();
   }
 
   function foreground(g,t,biome,shipX) {
-    g.save();
-    const cold=biome===2?"#46303b":"#173a3a";
-    const edge=biome===2?"#9a503f4e":"#62a09a4e";
-    for (const [x,y,direction,phase,total] of nearFronds) {
-      const drift=Math.sin(t*.76+phase)*4+(shipX-200)*.024;
-      for (let bend=0;bend<total;bend++) {
-        const stem=64+bend*13+(y%59);
-        const a=direction*(5+bend*.59)+drift;
-        g.strokeStyle=cold;g.lineWidth=2+bend*.56;
-        g.beginPath();g.moveTo(x+bend*direction,y);
-        g.bezierCurveTo(x+a*.2,y-stem*.31,x+a*.81,y-stem*.65,x+a*1.12,y-stem);
-        g.stroke();
-        g.fillStyle=cold;g.strokeStyle=edge;g.lineWidth=.5;
-        for(let l=1;l<4;l++){
-          const px=x+a*(l*.21+.12), py=y-stem*(l*.19+.14), span=(17-l)*direction*.45;
-          g.beginPath();g.moveTo(px,py+2);
-          g.quadraticCurveTo(px+span,py-13,px+span*1.7,py-14);
-          g.quadraticCurveTo(px+span*.77,py+3,px,py+2);
-          g.fill();g.stroke();
-        }
+    if(biome===2)return;
+    g.save();g.lineCap="round";
+    for (const [x,y,side,phase,blades] of nearFronds) {
+      const drift=Math.sin(t*.76+phase)*5+(shipX-200)*.014;
+      const density=biome===1?blades-2:blades;
+      for(let i=0;i<density;i++){
+        const width=8+noise(i+phase)*5,length=42+noise(i+phase*3)*84;
+        const bend=side*(10+i*4)+(2+i*.3)*drift;
+        const lean=side*(2+noise(i+4)*12);
+        const stem=g.createLinearGradient(x,y,x+bend,y-length);
+        stem.addColorStop(0,biome===1?"#1b2e3c":"#102b34");
+        stem.addColorStop(.62,biome===1?"#405764d2":"#325a58e8");
+        stem.addColorStop(1,biome===1?"#7b9b91b0":"#6e9b80da");
+        g.fillStyle=stem;
+        g.beginPath();g.moveTo(x+lean,y+i*4);
+        g.bezierCurveTo(x+bend*.6-width*.5,y-length*.38,x+bend-width,y-length*.75,x+bend,y-length);
+        g.bezierCurveTo(x+bend+width*.66,y-length*.78,x+bend*.62+width*.67,y-length*.33,x+lean+3,y+i*4);
+        g.fill();
+        g.strokeStyle="#a5bc8f57";g.lineWidth=.65;
+        g.beginPath();g.moveTo(x+lean+2,y+i*4);
+        g.bezierCurveTo(x+bend*.62,y-length*.39,x+bend-width*.3,y-length*.75,x+bend,y-length+2);g.stroke();
       }
     }
     g.restore();
@@ -242,18 +301,18 @@ const UndertowStage = (() => {
   function flare(g,fx,ship,t) {
     const phase=Math.min(1,(t-fx.t)/.58);
     if(phase>=1) return;
-    const x=fx.x+(ship.x-fx.x)*phase*phase;
-    const y=fx.y+(ship.y-fx.y)*phase*phase;
+    const towX=ship.x+19*Math.sin(ship.heading),towY=ship.y-19*Math.cos(ship.heading);
+    const pull=1-(1-phase)**2,x=fx.x+(towX-fx.x)*pull,y=fx.y+(towY-fx.y)*pull;
     g.save();
-    g.globalAlpha=1-phase*.64;
-    g.strokeStyle=fx.color;g.lineWidth=2.6-1.3*phase;
-    g.beginPath();g.moveTo(fx.x,fx.y);
-    g.quadraticCurveTo((x+fx.x)*.5-10,(y+fx.y)*.5-4,x,y);
-    g.stroke();
-    disc(g,fx.x,fx.y,14+phase*26);
-    g.globalAlpha=.52*(1-phase);g.stroke();
-    g.globalAlpha=1-phase;
-    g.fillStyle=fx.color;disc(g,x,y,3.8);g.fill();
+    g.globalAlpha=(1-phase)*.8;
+    g.strokeStyle=fx.color;g.lineWidth=1.5;
+    g.beginPath();g.moveTo(fx.x,fx.y);g.quadraticCurveTo((x+fx.x)*.5-5,(y+fx.y)*.5+7,x,y);g.stroke();
+    for(const side of [-1,1]){
+      const extent=12+phase*7;
+      g.beginPath();g.moveTo(fx.x+side*extent,fx.y-7);g.lineTo(fx.x+side*(extent+4),fx.y);
+      g.lineTo(fx.x+side*extent,fx.y+7);g.stroke();
+    }
+    g.fillStyle=fx.color;disc(g,x,y,2.2);g.fill();
     g.restore();
   }
 
@@ -297,5 +356,5 @@ const UndertowStage = (() => {
     disc(g,x,y,35+phase*50+Math.sin(t*4)*2);g.stroke();g.restore();
   }
 
-  return {background,foreground,wake,flare,thermal,departure,hullBounds};
+  return {background,searchlight,foreground,wake,flare,thermal,departure,hullBounds};
 })();

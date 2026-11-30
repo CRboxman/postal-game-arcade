@@ -1,3 +1,237 @@
-*{box-sizing:border-box}body{margin:0;background:#20253e;color:#f9e9c5;font:15px/1.35 "PingFang SC","Microsoft YaHei",sans-serif}button,a{font:inherit;color:inherit;touch-action:manipulation}button{cursor:pointer}a:focus-visible,button:focus-visible{outline:3px solid #ffde8f;outline-offset:2px}main{width:min(480px,100%);height:100svh;min-height:520px;max-height:1040px;margin:auto;background:#353852;border-inline:2px solid #252c43;padding:0 10px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;box-shadow:0 0 60px #171926}header,.mast,.enemy,.intent,.vitals{display:flex;align-items:center;justify-content:space-between}header{min-height:36px;border-bottom:1px solid #79758a}header a,header button{background:none;border:0;font-size:13px;min-height:35px;display:grid;place-items:center;text-decoration:none}header small{letter-spacing:.21em;font:700 10px ui-monospace,monospace;color:#cfbeae}.mast{padding:6px 2px}.mast p{font-size:11px;letter-spacing:.1em;color:#d9c8aa}h1,h2,p{margin:0}h1{font-size:clamp(29px,4.8svh,43px);line-height:1.16;letter-spacing:.075em;font-weight:850;color:#ffe3a5}.mast b{font-size:16px;color:#e5c199;letter-spacing:.1em}article{border:2px solid #27253b;outline:1px solid #b7a99a;border-radius:10px;overflow:hidden;flex:1;min-height:0;display:flex;flex-direction:column}.enemy{padding:6px 11px;background:#4b526c;flex:none}.enemy strong{font-family:"Songti SC",serif;font-size:21px}.enemy span{color:#ffcf99;font:700 15px ui-monospace,monospace}#theatre{position:relative;flex:1;overflow:hidden;min-height:0;background:#8792a9}#board,#allies{position:absolute;inset:0;width:100%;height:100%}#allies{pointer-events:none}.actor{position:absolute;transform:translate(-50%,-50%);min-width:48px;min-height:48px;background:transparent;border:0;padding:0;pointer-events:auto;cursor:pointer;border-radius:12px}.actor:focus-visible{outline:3px solid #ffdc81}.actor[disabled]{pointer-events:none}#banner{position:absolute;z-index:2;left:8%;right:8%;bottom:7px;padding:6px 8px;text-align:center;border:2px solid #593b54;background:#f0ce8d;color:#483448;font-weight:800;border-radius:8px}.intent{padding:6px 10px;background:#774b57;color:#ffe1b2;gap:6px}.intent small{font-size:12px;flex:none}.intent b{font-size:14px}section{padding-top:6px}.vitals b{font-size:14px}.vitals b:first-child{color:#ffb7a8}.vitals b:nth-child(2){color:#ffe19c}.vitals button{font-size:12px;background:none;border:0;border-bottom:1px dotted #d8ba91;padding:3px 0}.vitals{min-height:26px}#msg{min-height:39px;font-size:13px;line-height:1.45;display:flex;align-items:center;color:#f2dfc6}#hand,#prizes{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}#prizes{grid-template-columns:repeat(2,minmax(0,1fr))}[hidden]{display:none!important}.card{position:relative;min-height:104px;padding:49px 6px 5px;text-align:left;border:2px solid #302b43;border-radius:8px;background:#f5e2b6;color:#382f46;box-shadow:inset 0 0 0 1px #ffefd0,0 3px 0 #1e2131;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}.card:disabled{filter:saturate(.45);opacity:.72}.card[aria-pressed=true]{border-color:#ffe39a;transform:translateY(-4px);box-shadow:0 0 0 2px #c98e61}.card canvas{position:absolute;inset:0 0 auto;width:100%;height:44px;border-bottom:2px solid #514052}.card .cost{position:absolute;top:3px;left:3px;font-size:11px;font-weight:750;background:#33344e;color:#ffe8a7;padding:2px 5px;border-radius:8px}.card strong{font-size:17px;line-height:1.2}.card .detail{font-size:12px;line-height:1.25;color:#51455a;margin-top:2px}#end,dialog button{width:100%;min-height:42px;margin-top:7px;border-radius:6px;background:#edbd80;color:#413247;border:2px solid #594453;font-weight:760;box-shadow:0 2px 0 #282739}#end:disabled{opacity:.62}dialog{width:min(365px,91vw);max-height:86svh;border:2px solid #edd19d;background:#454761;color:#fff0cd;border-radius:10px;box-shadow:0 10px 60px #161426;overflow:auto}dialog::backdrop{background:#1e2039cc}dialog p{margin:8px 0;font-size:14px;line-height:1.5}dialog h2{color:#ffe6ad}@media(max-height:660px){header,header a,header button{min-height:30px}.mast{padding:3px 0}h1{font-size:28px}.mast p{font-size:10px}.enemy{padding:3px 8px}.enemy strong{font-size:17px}.intent{padding:4px 8px}.intent b{font-size:12px}.card{min-height:82px;padding:33px 5px 4px}.card canvas{height:29px}.card strong{font-size:15px}.card .detail{font-size:11px}#msg{min-height:32px;font-size:12px}#end{min-height:36px;margin-top:5px}section{padding-top:4px}}
-
-.card:disabled{filter:none;opacity:.90}.card.spent:disabled{filter:saturate(.4);opacity:.60}.card[aria-pressed=true]{background:#fff0c2}.actor{touch-action:manipulation}
+:root {
+  color-scheme: dark;
+  --shell: #1c192c;
+  --well: #221f36;
+  --ink: #231b2b;
+  --ivory: #f4dfad;
+  --dim: #cab394;
+  --brass: #b68356;
+  --rule: #816742;
+  --jade: #8fcabc;
+  --ember: #eca081;
+  font: 15px/1.35 "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 18%, #35304d, #13121d 65%);
+  color: var(--ivory);
+}
+button, a { font: inherit; color: inherit; touch-action: manipulation; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid #ffe6ac; outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+main {
+  width: min(476px, 100%);
+  height: 100svh;
+  min-height: 510px;
+  max-height: 1050px;
+  margin: auto;
+  padding: 0 clamp(10px, 3.2vw, 16px) max(8px, env(safe-area-inset-bottom));
+  background:
+    repeating-linear-gradient(135deg, #ffffff03 0px 1px, transparent 1px 5px),
+    linear-gradient(155deg, #29233c, var(--shell) 67%);
+  border-inline: 1px solid #6e583d;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 53px #0e0c17;
+}
+header, .mast, .enemy, .intent, .vitals { display: flex; justify-content: space-between; align-items: center; }
+header { min-height: 39px; border-bottom: 1px solid #b3855359; }
+header a, header button {
+  background: transparent;
+  border: 0;
+  padding: 0 4px;
+  min-height: 35px;
+  display: grid;
+  align-items: center;
+  font-size: 12px;
+  text-decoration: none;
+  color: var(--dim);
+}
+header small { font: 750 9px ui-monospace, monospace; letter-spacing: .23em; color: #c49a6e; }
+.mast { padding: 5px 1px 9px; }
+.mast p { color: var(--dim); line-height: 1.25; font-size: 11px; letter-spacing: .085em; }
+h1 {
+  font: 900 clamp(29px, 4.5svh, 41px)/1.04 "Songti SC", "STSong", serif;
+  letter-spacing: .045em;
+  color: var(--ivory);
+  text-shadow: 0 2px #5d372e;
+}
+.mast b { color: var(--brass); font: 750 14px ui-monospace, monospace; letter-spacing: .14em; }
+article {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 16px 16px 9px 9px;
+  background: var(--well);
+  box-shadow: 0 3px 0 #12101d, inset 0 0 0 2px #171422;
+}
+.enemy {
+  min-height: 40px;
+  padding: 4px 12px;
+  gap: 10px;
+  border-bottom: 1px solid #a67950;
+  background: linear-gradient(100deg, #37283b, #251f33 70%);
+}
+.enemy strong { font: 850 21px/1.25 "Songti SC", serif; }
+.foe-hp {
+  width: min(94px, 32%);
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  gap: 2px;
+  color: #f0bf93;
+  font: 750 13px/1.1 ui-monospace, monospace;
+}
+.foe-hp meter { width: 100%; height: 5px; appearance: none; background: #151320; border: 0; border-radius: 1px; overflow: hidden; }
+.foe-hp meter::-webkit-meter-bar { appearance: none; background: #151320; border: 0; height: 5px; border-radius: 0; }
+.foe-hp meter::-webkit-meter-optimum-value { background: var(--ember); }
+.foe-hp meter::-moz-meter-bar { background: var(--ember); }
+#theatre { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #211b32; }
+#board, #allies { position: absolute; inset: 0; width: 100%; height: 100%; }
+#allies { pointer-events: none; }
+.actor {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  min-width: 48px;
+  min-height: 48px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  pointer-events: auto;
+  border-radius: 12px;
+}
+.actor[disabled] { pointer-events: none; }
+#banner {
+  position: absolute;
+  z-index: 2;
+  left: 10%;
+  right: 10%;
+  bottom: 13px;
+  padding: 8px 9px;
+  border: 1px solid #93674c;
+  background: #e0ba83;
+  color: var(--ink);
+  box-shadow: 0 3px #15101c;
+  border-radius: 3px;
+  font-weight: 850;
+  text-align: center;
+}
+.intent {
+  gap: 8px;
+  min-height: 31px;
+  padding: 4px 9px;
+  background: #352036;
+  border-top: 1px solid #935d51;
+  color: #f3c2a2;
+}
+.intent small { font-size: 11px; flex: none; color: #f8aa89; }
+.intent b { font-size: 13px; text-align: right; }
+section { padding-top: 6px; }
+.vitals { min-height: 28px; gap: 6px; border-bottom: 1px solid #946f4a6b; }
+.vitals b { font-size: 13px; }
+.vitals b:first-child { color: var(--ember); }
+.vitals b:nth-child(2) { color: var(--ivory); }
+.vitals button {
+  border: 0;
+  background: transparent;
+  padding: 3px;
+  min-height: 28px;
+  color: var(--dim);
+  font-size: 12px;
+}
+#msg {
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.4;
+}
+#hand, #prizes { display: grid; gap: 6px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+#prizes { grid-template-columns: repeat(2,minmax(0,1fr)); }
+[hidden] { display: none !important; }
+.card {
+  position: relative;
+  min-width: 0;
+  min-height: 107px;
+  padding: 50px 7px 6px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  background: repeating-linear-gradient(13deg, #2a192708 0 1px, transparent 1px 5px), #e6cc98;
+  color: #302136;
+  border: 1px solid #a57a50;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #ffe6b771, 0 3px #130f1e;
+}
+.card.canvas-disabled { cursor: default; }
+.card:disabled { opacity: .88; }
+.card.spent:disabled { opacity: .55; filter: saturate(.4); }
+.card[aria-pressed=true] {
+  background-color: #ffe6ad;
+  border-color: #fff0bf;
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 2px #d3a66a, 0 4px #171020;
+}
+.card canvas { position: absolute; inset: 0 0 auto; width: 100%; height: 46px; border-bottom: 1px solid #805745; }
+.card .cost {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  background: #231936;
+  border: 1px solid #c6925e;
+  color: #f4d6a1;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.card strong { font: 900 17px/1.18 "Songti SC", "PingFang SC", serif; }
+.card .detail { margin-top: 2px; color: #513d4c; font-size: 11px; line-height: 1.2; }
+#end, dialog button {
+  width: 100%;
+  min-height: 43px;
+  margin-top: 8px;
+  border-radius: 5px;
+  background: linear-gradient(175deg, #f8d597, #c99662);
+  color: #302033;
+  border: 1px solid #a66c47;
+  box-shadow: inset 0 1px #ffe8b5, inset 0 -2px #a36c5c, 0 3px #110e19;
+  font-weight: 850;
+}
+#end:disabled { opacity: .64; }
+dialog {
+  width: min(365px,91vw);
+  max-height: 86svh;
+  border: 1px solid var(--brass);
+  background: #30243a;
+  color: var(--ivory);
+  border-radius: 8px;
+  box-shadow: 0 10px 60px #171022;
+  overflow: auto;
+}
+dialog::backdrop { background: #130e1cc9; }
+dialog p { margin: 8px 0; font-size: 14px; line-height: 1.5; }
+@media (max-height: 660px) {
+  header, header a, header button { min-height: 31px; }
+  .mast { padding: 4px 1px 6px; }
+  h1 { font-size: 28px; }
+  .mast p { font-size: 10px; }
+  .enemy { min-height: 32px; padding: 3px 8px; }
+  .enemy strong { font-size: 17px; }
+  .intent { min-height: 25px; padding: 3px 8px; }
+  .intent b { font-size: 11px; }
+  .card { min-height: 80px; padding: 34px 5px 5px; }
+  .card canvas { height: 31px; }
+  .card strong { font-size: 15px; }
+  #msg { min-height: 33px; }
+  #end { min-height: 37px; margin-top: 6px; }
+  section { padding-top: 4px; }
+}

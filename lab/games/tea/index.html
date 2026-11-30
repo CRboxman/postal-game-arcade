@@ -4,8 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="在山路边开一辆茶车。接单、泡茶、倒杯，再交到旅客手中。">
 <title>雾站茶车</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%233c695b%22%2F%3E%3Cpath%20d%3D%22M12%2025h40l-5%2014q-3%208-15%208t-15-8z%22%20fill%3D%22%23f5e7c4%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2225%22%20rx%3D%2220%22%20ry%3D%226%22%20fill%3D%22%23dfac5e%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="../play.css"><link rel="stylesheet" href="tea.css">
-<script src="../play.js" defer></script><script src="stage.js" defer></script><script src="tea.js" defer></script>
+<script src="../play.js" defer></script><script src="anchors.js" defer></script><script src="stage.js" defer></script><script src="tea.js" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -32,7 +33,7 @@
     <div id="lobby" class="overlay">
       <div class="panel">
         <h1>雾站茶车</h1>
-        <p>读右上角订单。长按泡茶控制浓度，长按倒茶控制杯量。两次松手可分别停下。</p>
+        <p>按车票选茶，长按泡茶和倒茶，松手即停。</p>
         <div id="days-choice" class="choices" aria-label="选择营业日"></div>
         <p id="day-copy" class="choice-detail"></p>
         <button id="start" class="primary" type="button">开窗营业</button>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>竖屏游戏 · 实机录像</title>
+<style>
+  :root { color-scheme:dark; background:#101e20; color:#f5ecd7; font:15px/1.45 system-ui,sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:640px; padding:8px 14px 14px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  a { display:inline-flex; align-items:center; min-height:44px; color:#f5dba1; }
+  h1 { font-size:clamp(15px,4vw,19px); margin:0; }
+  video { display:block; margin:auto; max-width:100%; width:auto; height:min(83dvh,844px); background:#061113; border-radius:8px; }
+  [hidden] { display:none; }
+</style>
+<header>
+  <a href="../index.html">‹ 返回游戏合集</a>
+  <h1 id="title">实机录像</h1>
+</header>
+<video id="recording" width="390" height="844" controls playsinline preload="metadata" hidden></video>
+<p id="status" hidden>无法加载录像。请返回游戏合集再选一款游戏。</p>
+<script>
+  const games = new Map([
+    ["undertow","潮痕回收"],["rail","山港联轨"],["tea","雾站茶车"],["covenant","星契回路"]
+  ]);
+  const game = new URLSearchParams(location.search).get("game");
+  const recording = document.querySelector("#recording");
+  const status = document.querySelector("#status");
+  if(games.has(game)){
+    const title = games.get(game) + " · 实机录像";
+    document.title = title;
+    document.querySelector("#title").textContent = title;
+    recording.addEventListener("error", () => {status.hidden=false;});
+    recording.src = game + ".mp4";
+    recording.hidden = false;
+  }else status.hidden = false;
+</script>
+</html>

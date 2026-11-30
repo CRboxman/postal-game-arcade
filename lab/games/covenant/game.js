@@ -52,6 +52,7 @@ function card(id,fn,used=false,disabled=false,selected=false){
 function sync(){
  const fight=state.phase==='fight',t=forecast(),busy=Boolean(state.action);
  $('#chap').textContent='第'+['一','二','三'][state.enc]+'庭 · '+foe().place;$('#steps').textContent=[0,1,2].map(i=>i<state.enc?'◆':i===state.enc?'◈':'◇').join(' ');$('#foe').textContent=foe().name;$('#ehp').textContent=state.enemy+' / '+foe().hp;
+ const enemyLife=$('#enemy-life');enemyLife.max=foe().hp;enemyLife.value=state.enemy;
  $('#forecast').textContent=fight?'击'+t.targets.map(k=>sides[k]).join('、')+'位 '+t.power+' · 守卫在'+sides[t.lane]+'列':state.phase==='lost'?'命火熄灭':'守卫退场';
  $('#hp').textContent='♥ 命火 '+state.hp+'/20';$('#energy').textContent='◆ 能量 '+state.energy+'/2';$('#deck').textContent='回合 '+state.turn+' ▤';
  const allies=$('#allies');if(!allies.childElementCount){for(let i=0;i<3;i++){const b=document.createElement('button');b.className='actor';b.onclick=()=>castAt(i);allies.append(b)}}
@@ -82,7 +83,7 @@ function endTurn(){
 function apply(a){
  if(a.kind==='card'){if(a.swapPair){const [i,j]=a.swapPair;[state.line[i],state.line[j]]=[state.line[j],state.line[i]]}state.enemy=Math.max(0,state.enemy-a.damage);state.shields[a.actor]=Math.min(12,state.shields[a.actor]+a.block);if(a.card==='parry')state.riposte[a.actor]=4;if(a.card==='ward')state.hp=Math.min(20,state.hp+2);
  tell(a.swapPair?members[a.actor].name+'已到'+sides[a.swapPair[1]]+'位。'+(a.damage?'协击造成 '+a.damage+' 伤害。':'预告仍瞄准原地面位置。'):a.damage?members[a.actor].name+'命中守卫，打击 '+a.damage+'。':members[a.actor].name+'增加 '+a.block+' 点护盾。');
- }else{let total=0,reflected=0;const pieces=[];for(const i of a.targets){const id=state.line[i],used=Math.min(a.power,state.shields[id]);state.shields[id]-=used;const loss=Math.max(0,a.power-used-members[id].armor);total+=loss;reflected+=state.riposte[id];state.riposte[id]=0;pieces.push(sides[i]+'位'+members[id].name+(loss?'失去 '+loss:'挡住攻击'))}state.hp=Math.max(0,state.hp-total);a.reflected=reflected;a.caption=total?'命火 −'+total:'格挡';tell(pieces.join('，')+(reflected?'，镜盾开始反射':'')+'。')}
+ }else{let total=0,reflected=0;const pieces=[];a.lossByLane={};for(const i of a.targets){const id=state.line[i],used=Math.min(a.power,state.shields[id]);state.shields[id]-=used;const loss=Math.max(0,a.power-used-members[id].armor);a.lossByLane[i]=loss;total+=loss;reflected+=state.riposte[id];state.riposte[id]=0;pieces.push(sides[i]+'位'+members[id].name+(loss?'失去 '+loss:'挡住攻击'))}state.hp=Math.max(0,state.hp-total);a.reflected=reflected;a.caption=total?'命火 −'+total:'格挡';tell(pieces.join('，')+(reflected?'，镜盾开始反射':'')+'。')}
  sync()
 }
 function endAction(a){
