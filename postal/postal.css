@@ -1,0 +1,930 @@
+:root {
+  --postal-ink: #203250;
+  --postal-paper: #ffe9ca;
+  --postal-cream: #fff7e7;
+  --postal-brass: #d79c52;
+  --postal-red: #ad4034;
+  --postal-wood: #aa6036;
+  --postal-navy: linear-gradient(#3c5a88, #263b60 60%, #19294b);
+  --postal-paper-fill: radial-gradient(ellipse at 20% 5%, #fff4df, #f8dfbb 72%, #eed0a6);
+  --postal-stripe: repeating-linear-gradient(125deg, #bc5548 0 8px, #f8ead5 8px 17px, #4c638d 17px 25px, #f8ead5 25px 34px);
+  --postal-wood-fill: repeating-linear-gradient(0deg, #66321712 0 1px, #fff2ce13 2px 3px, transparent 4px 9px), linear-gradient(#d69964, #ae663a);
+  --postal-room: url("postal/room.webp");
+}
+
+body:has(.postal-shell:not([hidden])),
+body:has(#game.postal-shell:not([hidden])),
+body:has(#campaign:not([hidden]) #campaign-store:not([hidden])) {
+  background: radial-gradient(ellipse at top, #3c5173, #182641 73%);
+  padding: 0;
+  align-content: center;
+}
+
+.postal-shell {
+  width: min(100%, 444px);
+  min-width: 0;
+  color: var(--postal-ink);
+  background: var(--postal-room) center top / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, #2c4264 0 22px, #283c5b 23px 25px, #32476a 26px 42px);
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 15px 64px #090f23aa;
+}
+
+.postal-shell button:focus-visible,
+.postal-dialog button:focus-visible {
+  outline: 3px solid #67ded5;
+  outline-offset: 3px;
+}
+
+.postal-shell .primary, .postal-dialog .primary {
+  color: #fff4df;
+  background: var(--postal-navy);
+  border: 2px solid #d9a464;
+  box-shadow: inset 0 0 0 1px #ffe1a568, inset 0 2px 3px #ffffff39, 0 3px #75441f, 0 4px 8px #27160e52;
+  border-radius: 16px;
+}
+
+.postal-shell .secondary, .postal-dialog .secondary {
+  background: var(--postal-paper-fill);
+  color: var(--postal-ink);
+  border-color: #d4a675;
+  box-shadow: inset 0 1px #fff8e8, 0 2px #70411e59;
+}
+
+.postal-round {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+  border: 2px solid #e0aa61;
+  border-radius: 50%;
+  background: var(--postal-navy);
+  box-shadow: inset 0 0 0 2px #182745, inset 0 3px 4px #fff5, 0 2px 4px #161d36a8;
+  color: #ffe2a6;
+  font: 900 24px / 1 system-ui, sans-serif;
+}
+.postal-round:not(:disabled):hover { filter: brightness(1.12); }
+
+.postal-ticket {
+  color: var(--postal-ink);
+  background: var(--postal-paper-fill);
+  border: 1px solid #d6a178;
+  border-bottom: 2px dashed #d19d66;
+  border-radius: 6px 5px 8px 7px;
+  box-shadow: 0 3px 7px #171d3470, inset 0 1px #fff9e7;
+  padding: .26em .88em;
+  font-weight: 950;
+  text-align: center;
+  white-space: nowrap;
+}
+.postal-ticket::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: 5px;
+  border-radius: 2px;
+  background: var(--postal-stripe);
+  opacity: .94;
+}
+
+#dispatch.postal-home {
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  grid-template: auto auto minmax(85px, 1fr) auto auto auto / minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  height: min(870px, 100svh);
+  min-height: 485px;
+  padding: max(9px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+}
+.postal-home-header {
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.22fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.postal-profile {
+  width: 51px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url("postal/avatar.webp") center / contain no-repeat, var(--postal-navy);
+  box-shadow: 0 0 0 1px #dea960, 0 2px 4px #0a1328a9;
+}
+.postal-currency, .postal-energy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 3px;
+  background: var(--postal-paper-fill);
+  border: 1.5px solid #dfa357;
+  border-radius: 999px;
+  box-shadow: inset 0 1px #fff8dc, 0 2px #7d4d28, 0 4px 6px #141d35a8;
+}
+.postal-currency b, .postal-energy b {
+  line-height: 1.1;
+  background: #fffdfa;
+  border: 1px solid #dac9b3;
+  border-radius: 999px;
+  padding: .18em .28em;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(.74rem, 3.7vw, 1rem);
+  white-space: nowrap;
+}
+.postal-currency { min-height: 44px; color: var(--postal-ink); }
+.postal-plus {
+  display: grid;
+  place-items: center;
+  min-width: clamp(20px, 6vw, 28px);
+  min-height: 25px;
+  padding: 0;
+  color: white;
+  background: linear-gradient(#469c55, #276834);
+  border: 1px solid #27683b;
+  border-radius: 8px 14px 14px 8px;
+  box-shadow: inset 0 1px #c7f3aa, 0 1px #20442d;
+  font-size: 1.1rem;
+  font-weight: 950;
+  line-height: 1;
+}
+.postal-coin {
+  display: grid;
+  place-items: center;
+  width: clamp(16px, 5.7vw, 24px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid #b46c20;
+  box-shadow: inset 0 0 0 1px #ffefb4;
+  background: linear-gradient(#ffe194, #e8a539);
+  color: #7c4417;
+  font-size: .64rem;
+}
+.postal-diamond {
+  width: clamp(17px, 5.7vw, 24px);
+  aspect-ratio: 1;
+  flex: none;
+  background: conic-gradient(from 15deg, #dffaff 0 18%, #4dbced 18% 32%, #197ccc 32% 51%, #74dffa 51% 72%, #48a8ee 72% 86%, #ddf8ff 86%);
+  clip-path: polygon(21% 12%, 79% 12%, 100% 39%, 50% 96%, 0 39%);
+}
+.postal-energy { grid-row: 2; padding-inline: 7px; gap: 5px; }
+.postal-energy span {
+  color: #d54440;
+  text-shadow: 0 1px #852528, 0 -1px #ffd0a4;
+  font-size: 1.33rem;
+  line-height: .9;
+}
+.postal-home .home-ticket {
+  position: relative;
+  grid-row: 3;
+  align-self: end;
+  margin-bottom: 4px;
+  max-width: 96%;
+  padding: .26em .86em;
+  font-size: clamp(2.05rem, 10.8vw, 3.05rem);
+  letter-spacing: .07em;
+  line-height: 1.1;
+  border-bottom-width: 4px;
+}
+.postal-home .home-ticket::after { width: 9px; }
+.postal-home-toy {
+  grid-row: 4;
+  align-self: center;
+  height: clamp(154px, 49svh, 425px);
+  width: min(100%, 405px);
+  background: url("postal/toy.webp") center / contain no-repeat;
+  filter: drop-shadow(0 11px 6px #39281f61);
+}
+.postal-home .campaign-entry { grid-row: 5; width: min(90%, 320px); display: block; padding: 0 0 5px; }
+.postal-home .postal-start {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 54px;
+  padding: 6px 12px;
+  font-size: clamp(1.34rem, 6vw, 1.9rem);
+  font-weight: 950;
+  line-height: 1.07;
+  border-radius: 26px;
+}
+.postal-start small { color: #ffcf77; font-size: .68em; font-weight: 900; }
+.postal-home-nav {
+  grid-row: 6;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: calc(100% + max(10px, env(safe-area-inset-left)) + max(10px, env(safe-area-inset-right)));
+  padding: 4px 6px max(5px, env(safe-area-inset-bottom));
+  background: var(--postal-navy);
+  border-top: 3px solid #d49961;
+}
+.postal-home-nav button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 54px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #ffedca;
+  font-size: .79rem;
+  font-weight: 850;
+}
+.postal-home-nav button[aria-current] {
+  color: var(--postal-ink);
+  border-color: #efb86d;
+  background: var(--postal-paper-fill);
+  box-shadow: inset 0 1px #fff9e8;
+  cursor: default;
+}
+.postal-home-nav button:disabled { color: #b7c0cf; }
+.postal-home-nav button span { width: 27px; height: 25px; position: relative; display: block; }
+.postal-house-icon {
+  background: linear-gradient(135deg, #c35546 0 32%, transparent 33%) 1px 0 / 100% 100%, #e2a269;
+  clip-path: polygon(50% 0, 100% 43%, 86% 46%, 86% 100%, 14% 100%, 14% 46%, 0 43%);
+}
+.postal-shop-icon {
+  background: linear-gradient(#9b4236, #c36449) 0 0 / 100% 9px no-repeat, #e8ae69;
+  border-radius: 6px 6px 4px 4px;
+}
+.postal-shop-icon::after, .postal-house-icon::after {
+  content: "";
+  position: absolute;
+  inset: auto 9px 0;
+  height: 11px;
+  border-radius: 3px 3px 0 0;
+  background: #98704e;
+}
+.postal-lock-icon::before, .postal-lock-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0 6px 6px;
+  border: 3px solid #aab2bf;
+  border-radius: 8px;
+}
+.postal-lock-icon::after {
+  inset: 8px 3px 1px;
+  border: 0;
+  border-radius: 4px;
+  background: linear-gradient(#aab2bf, #6b7890);
+}
+
+#chapter-select .dispatch-routes {
+  min-height: min(865px, 100svh);
+  padding: max(9px, env(safe-area-inset-top)) clamp(9px, 3vw, 17px) max(11px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: auto 4px minmax(0, 1fr) auto;
+  gap: 9px;
+}
+#chapter-select .chapter-select-heading {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+#routes-title { position: relative; flex: 0 1 auto; font-size: clamp(1.12rem, 5.6vw, 1.66rem); }
+#chapters-progress { height: 4px; margin: 0; background: #192d4b; }
+#chapters-progress > div { background: #e8bb79; }
+#route-cards {
+  display: grid;
+  align-content: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 8px;
+  border: 4px solid #bb7d46;
+  border-top-color: #e8ad73;
+  border-radius: 9px;
+  background: linear-gradient(#1929415c, #1528437a);
+  box-shadow: 0 3px #6d3b27, inset 0 1px 4px #0d1424ad;
+}
+#route-cards .route-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: clamp(92px, 15.5svh, 140px);
+  padding: 8px 6px 10px;
+  border: 1px solid #d2a470;
+  border-radius: 13px 13px 9px 9px;
+  background: var(--postal-stripe) center bottom 4px / calc(100% - 17px) 4px no-repeat, var(--postal-paper-fill);
+  box-shadow: 0 3px 0 #895833, 0 5px 6px #10182b8c, inset 0 0 0 2px #fff5de;
+  color: var(--postal-ink);
+  text-align: center;
+}
+#route-cards .route-card strong { color: inherit; font-size: .73rem; }
+#route-cards .route-card[aria-pressed="true"] {
+  outline: 2px solid #ffd075;
+  outline-offset: 1px;
+  box-shadow: 0 0 9px #ffd06577, inset 0 0 0 2px #ffecc5;
+}
+.postal-route-art {
+  display: grid;
+  place-items: center;
+  width: min(90%, 102px);
+  height: clamp(36px, 7svh, 65px);
+  background: radial-gradient(circle, #c2a8bc 1px, transparent 2px) center / 15px 12px;
+}
+.postal-route-art img {
+  width: min(56px, 68%);
+  height: clamp(34px, 7svh, 55px);
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px #64422a42);
+}
+.postal-route-name { font-size: clamp(.835rem, 3.8vw, 1.12rem); font-weight: 950; }
+.postal-chapter-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.postal-chapter-actions #chapter-start { flex-basis: 100%; max-width: 340px; min-height: 45px; }
+
+#game.postal-shell {
+  height: min(870px, 100svh);
+  min-height: 440px;
+  grid-template-rows: auto minmax(90px, 1fr) auto;
+  gap: 5px;
+  padding: max(7px, env(safe-area-inset-top)) max(7px, env(safe-area-inset-right))
+    max(9px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));
+}
+.postal-game-header, .postal-result-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#game #chapter-battle { position: relative; font-size: clamp(.94rem, 4.4vw, 1.25rem); }
+#game.postal-shell .machine {
+  align-items: end;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#game.postal-shell .board-view, #game.postal-shell .board {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+#game .game-dock {
+  gap: 4px;
+  padding: 4px 6px 5px;
+  border: 0;
+  border-top: 2px solid #e0a370;
+  border-radius: 7px;
+  background: var(--postal-wood-fill);
+  box-shadow: inset 0 1px #ffeac48c, 0 2px 2px #56362199;
+}
+#game .dock-order {
+  color: #fff3da;
+  background: var(--postal-navy);
+  border: 1px solid #d9a562;
+  box-shadow: inset 0 1px #ffe9c15f, 0 2px #322f41;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+#game .dock-order .order-top { margin: 0; justify-content: space-evenly; gap: 6px; }
+#game .order-name { flex-wrap: nowrap; }
+#game .order-name strong, #game .dock-order .shots span, #game .order-count span { color: #fff3db; font-size: .78rem; }
+#game .order-count b { color: #ffde9e; }
+#game .dock-order .shots { border-left: 1px solid #c79550; padding-left: 8px; white-space: nowrap; }
+#game .dock-order .progress { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+#game .stage-banner { font-size: .66rem; border: 0; color: #492f13; background: #ffe2a7; }
+#game .dock-guide {
+  display: grid;
+  justify-items: start;
+  padding: 4px 9px;
+  border: 0;
+  border-left: 4px solid var(--postal-red);
+  border-radius: 3px;
+  background: var(--postal-paper-fill);
+  color: var(--postal-ink);
+  box-shadow: 0 2px #6f442d48;
+  text-align: left;
+}
+#game .dock-guide::before, #game .dock-guide::after { content: none; }
+#game .dock-guide #card-controls { color: #4b4654; }
+#game .game-dock .cards { margin: 4px 0 2px; gap: 7px; }
+#game .game-dock .cards .card {
+  position: relative;
+  min-height: 59px;
+  padding: 7px 2px 5px;
+  border: 1px solid #d7aa76;
+  border-radius: 10px 10px 5px 5px;
+  background: var(--postal-stripe) center bottom 3px / calc(100% - 13px) 3px no-repeat, var(--postal-paper-fill);
+  box-shadow: inset 0 0 0 2px #fff6df, 0 2px #794727;
+  color: var(--postal-ink);
+}
+#game .game-dock .card::before {
+  position: absolute;
+  top: -3px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 11px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(42deg, #be553e 0 3px, #fff1c9 3px 6px);
+  content: "";
+}
+#game .game-dock .card[aria-pressed="true"] {
+  outline: 2px solid #ffcf70;
+  outline-offset: 1px;
+  background-color: #fff1cc;
+  box-shadow: inset 0 0 0 2px #fff3cf, 0 0 7px #ffdab0;
+}
+#game .game-dock .card[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 7px;
+  aspect-ratio: 1;
+  background: #14a89d;
+  border: 1px solid #f9e6ba;
+  border-radius: 50%;
+}
+#game .dock-actions button { min-height: 33px; }
+#game .dock-actions #primary { min-width: 97px; }
+#game .socket.available::before, #game .socket.available[data-chance]::before {
+  border: 2px solid #087e78;
+  background: #8fffee2c;
+  box-shadow: 0 0 0 1px #5df1e5, inset 0 0 0 1px #ecffef;
+}
+#game .socket.suggested::before, #game .socket.drop-target::before {
+  outline: 2px solid #ffd477;
+  outline-offset: 2px;
+  background: #6cf0d85c;
+}
+#game .socket.available[data-chance="low"]::before { border-style: dotted; }
+#skill-tip, #skill-drag { background: var(--postal-paper-fill); color: var(--postal-ink); border-color: #c78850; }
+#skill-tip { box-shadow: 0 4px #725235, 0 8px 24px #1f2d4683; }
+#skill-tip p { color: #4e5160; }
+
+.postal-dialog {
+  color: var(--postal-ink);
+  background: var(--postal-stripe) top / 100% 5px no-repeat,
+    var(--postal-stripe) bottom / 100% 5px no-repeat, var(--postal-paper-fill);
+  border: 1px solid #c69561;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px #fff7e3, 0 22px 50px #12162c96;
+}
+.postal-dialog::backdrop { background: #162544b0; }
+.postal-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.postal-dialog header h2 { margin: 0; }
+#postal-settings .dialog-inner { display: grid; gap: 12px; }
+#postal-settings .dialog-inner header .postal-round {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(#cb6757, #9a3d34);
+  box-shadow: inset 0 1px #ffd2af, 0 2px #8a4327;
+}
+.postal-sound {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 51px;
+  padding: 6px 10px;
+  background: #fff0d6;
+  border: 1px solid #d6af82;
+  border-radius: 10px;
+  color: var(--postal-ink);
+  font-weight: 900;
+}
+.postal-sound b {
+  min-width: 54px;
+  padding: 5px 10px;
+  border: 1px solid #c2975f;
+  border-radius: 999px;
+  background: #316e49;
+  color: #fff;
+}
+.postal-sound[aria-checked="false"] b { background: #625a60; }
+.postal-text-action { padding: 6px; border: 0; background: none; color: var(--postal-ink); text-decoration: underline; font-weight: 800; min-height: 38px; }
+.postal-dialog .terrain-key { color: #344766; }
+
+#result.postal-shell { min-height: min(100svh, 870px); align-content: start; gap: 10px; padding: 9px 11px max(13px, env(safe-area-inset-bottom)); }
+.postal-receipt {
+  display: grid;
+  gap: 8px;
+  margin: clamp(10px, 6svh, 52px) 0 0;
+  padding: 14px 10px;
+  border: 6px solid #b57243;
+  border-top-color: #dba362;
+  border-bottom-color: #8b4b30;
+  border-radius: 13px;
+  background: var(--postal-stripe) top / 100% 5px no-repeat, var(--postal-stripe) bottom / 100% 5px no-repeat, var(--postal-paper-fill);
+  box-shadow: 0 4px 11px #171f32ab, inset 0 0 0 2px #fff5df;
+}
+.postal-receipt .result-heading h2 { font-size: clamp(1.6rem, 7vw, 2.48rem); }
+.postal-receipt .result-heading p { color: #553e2e; }
+.postal-receipt .result-icon {
+  width: 53px;
+  height: 53px;
+  border-radius: 46%;
+  color: #fff4d4;
+  background: radial-gradient(circle at 34% 25%, #d87661, #943628 73%);
+  border: 3px double #e98e68;
+  box-shadow: 0 3px #6024225f, inset 0 1px #ffd3aa;
+}
+.postal-receipt .result-icon.fail { color: #fff7df; background: #8f5b35; }
+.postal-receipt .gauge { gap: 3px; border: 1px solid #d8b481; background: #fff2dc; box-shadow: none; color: var(--postal-ink); padding: 7px; }
+.postal-receipt .gauge.output .result-total { display: grid; text-align: center; gap: 3px; }
+.postal-receipt .result-total b { color: var(--postal-ink); }
+.postal-receipt .gauge.output b { font-size: clamp(2.9rem, 15vw, 4.55rem); }
+.postal-receipt .run-totals, .postal-receipt .result-dispatch-badge {
+  color: var(--postal-ink);
+  background: #f6e1c1;
+  border-color: #d8b481;
+}
+.postal-receipt .run-totals { justify-content: space-around; }
+.postal-receipt .run-totals b { color: var(--postal-ink); }
+.postal-result-details { border-top: 1px dashed #b78057; padding-top: 6px; }
+.postal-result-details summary { cursor: pointer; padding: 5px 0; font-weight: 800; }
+.postal-result-details > p { margin-block: 5px; }
+.postal-result-details .secondary { width: 100%; margin-top: 7px; }
+#result-chapter-progress { margin: 3px 0; background: #dec59f; }
+#result-chapter-progress div { background: #b77d43; }
+.postal-receipt .shot-history { background: var(--postal-navy); border-color: #987045; color: #fff0d5; }
+.postal-receipt .shot-button { background: #3e5077; }
+.postal-receipt .result-levers #next-chapter { order: 3; }
+.postal-receipt .result-levers #replay { order: 4; grid-column: 1 / -1; }
+.postal-receipt .retry-shot { color: var(--postal-ink); }
+
+#campaign:has(#campaign-store:not([hidden])) {
+  background: var(--postal-room) center / cover, #344869;
+  border-color: #67442b;
+  box-shadow: 0 18px 45px #0d1b34aa;
+}
+#campaign:has(#campaign-store:not([hidden])) .campaign-nav { background: var(--postal-wood-fill); }
+#campaign-store { color: var(--postal-ink); background: var(--postal-paper-fill); }
+
+@media (max-width: 360px) {
+  .postal-home-header { gap: 4px; }
+  .postal-home-header .postal-round { width: 36px; height: 36px; font-size: 20px; }
+  .postal-profile { width: 42px; }
+}
+@media (max-height: 620px) {
+  .postal-shell .postal-round { width: 37px; height: 37px; font-size: 21px; }
+  #game .game-dock .cards .card { min-height: 50px; }
+  .postal-home-toy { height: clamp(135px, 33svh, 205px); }
+  .postal-receipt { margin-top: 9px; }
+}
+@media (min-height: 745px) {
+  #game .game-dock .cards .card { min-height: 73px; }
+  #game .game-dock .cards:not(.kits) .part.part-illustrated,
+  #game .game-dock .cards:not(.kits) .part img { width: 36px; height: 35px; }
+}
+
+/* Approved post-office mockups as separate art layers around live controls. */
+.postal-shell .postal-round[data-postal-settings] {
+  color: transparent;
+  border: 0;
+  background: url("postal/reference-gear.webp") center / 105% no-repeat;
+  box-shadow: 0 2px 4px #161d365e;
+}
+.postal-profile { background-image: url("postal/reference-avatar.webp"); background-size: 106% 106%; }
+#dispatch.postal-home {
+  grid-template-rows: auto auto minmax(90px, 1fr) auto auto;
+  background-image: url("postal/home-scene.webp");
+}
+.postal-home .home-ticket {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#dispatch .postal-home-toy {
+  grid-row: 3;
+  width: calc(100% + 20px);
+  height: 100%;
+  min-height: 0;
+  filter: none;
+  background: none;
+}
+#dispatch .campaign-entry { grid-row: 4; width: min(85%, 326px); padding-bottom: 7px; }
+#dispatch .postal-start {
+  border-radius: 999px;
+  border: 3px solid #e4a34f;
+  background: linear-gradient(#4a6492, #1a315c 38%, #14264b 83%, #2c4870);
+  box-shadow: inset 0 0 0 1px #ffdf9f, inset 0 3px 3px #fff5, 0 4px #875022, 0 6px 7px #52392666;
+}
+#dispatch .postal-home-nav { grid-row: 5; }
+#route-cards {
+  border: 0;
+  background: transparent;
+  gap: 13px 10px;
+  overflow: visible;
+  box-shadow: none;
+}
+#route-cards .route-card {
+  border: 0;
+  border-radius: 13px 13px 9px 9px;
+  background: var(--postal-stripe) center bottom 6px / calc(100% - 18px) 5px no-repeat,
+    var(--postal-paper-fill);
+  box-shadow: inset 0 0 0 2px #fff3db, inset 0 0 0 3px #b995704f, 0 3px #704525, 0 5px 8px #10182b8c;
+}
+#route-cards .route-card::before {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  width: 10px;
+  height: 16px;
+  border: 1px solid #8f6345;
+  border-radius: 7px;
+  background: repeating-linear-gradient(45deg, #b85a43 0 3px, #f9e5b7 3px 6px);
+  box-shadow: 0 3px #72573b55;
+  content: "";
+}
+.postal-route-art {
+  width: 95%;
+  height: clamp(33px, 7.6svh, 66px);
+  overflow: clip;
+  background: transparent;
+}
+.postal-route-art img {
+  width: min(100%, 125px);
+  height: clamp(33px, 7.6svh, 66px);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: none;
+}
+
+#game.postal-shell {
+  background-image: url("postal/placement-scene.webp");
+  grid-template-rows: minmax(43px, auto) minmax(90px, 1fr) auto;
+  gap: 1px;
+  padding-inline: max(2px, env(safe-area-inset-left)) max(2px, env(safe-area-inset-right));
+}
+#game .postal-game-header { padding: 0 7px; }
+#game #chapter-battle {
+  min-width: 115px;
+  text-align: center;
+  transform: rotate(-2deg);
+  padding: 8px 17px 8px 12px;
+}
+#game.postal-shell .machine { align-items: center; }
+#game .board-view { width: min(100%, calc(100cqh * 560 / 700)); }
+#game .board { aspect-ratio: 560 / 700; }
+#game .game-dock {
+  gap: 4px;
+  border: 0;
+  border-radius: 0;
+  padding: 5px 8px;
+  background: var(--postal-wood-fill);
+  box-shadow: inset 0 2px #fbd6a1;
+}
+#game .dock-order {
+  height: clamp(28px, 4.7svh, 39px);
+  width: 93%;
+  justify-self: center;
+  display: grid;
+  align-items: center;
+  border: 2px solid #e6af6c;
+  background: linear-gradient(#43577e, #263755 58%, #222946);
+  box-shadow: inset 0 0 0 1px #17284a, inset 0 2px #ffe2ab6b, 0 2px 3px #683c22;
+}
+#game .dock-order .order-top { justify-content: center; gap: clamp(15px, 6vw, 32px); }
+#game .order-count b { font-size: 1.35rem; color: #fff3df; }
+#game .order-count span { color: #ffe1a4; font-size: clamp(.73rem, 3.1vw, .98rem); }
+#game .dock-order .shots { padding: 0 0 0 clamp(12px, 5vw, 29px); border-color: #e3b46d; }
+#game .dock-order .shots span { font-size: clamp(.74rem, 3.5vw, 1.04rem); }
+#game .card-tray:has(.cards:not([hidden])) {
+  background: url("postal/shelf-props.webp") right 3px top 2px / auto 46px no-repeat;
+}
+#game .dock-guide {
+  width: min(71%, 270px);
+  min-height: 37px;
+  align-content: center;
+  background: var(--postal-paper-fill);
+  box-shadow: inset 0 1px #fff7e3, 0 2px 2px #71381874;
+}
+#game .dock-guide strong { font-size: clamp(.85rem, 4.7vw, 1.22rem); }
+#game .game-dock .cards {
+  padding: 8px 6px 4px;
+  margin: 0;
+  gap: 10px;
+  background: linear-gradient(#ffce8e85 0 3px, #9b5c32 4px 6px, transparent 7px);
+}
+#game .game-dock .cards .card {
+  min-height: clamp(69px, 12svh, 100px);
+  padding: 9px 4px 7px;
+  font-size: clamp(.73rem, 4vw, 1.08rem);
+  border-radius: 11px 11px 6px 6px;
+  box-shadow: 0 3px #81512e, 0 4px 6px #5f351b93, inset 0 0 0 2px #fff4d9;
+}
+#game .game-dock .card::before { top: -10px; height: 17px; width: 8px; }
+#game .game-dock .card[aria-pressed="true"] { box-shadow: 0 0 10px #ffdb7199, inset 0 0 0 2px #fff4d9; }
+#game .game-dock .card[aria-pressed="true"]::after { top: -5px; right: 1px; width: 12px; border: 2px solid #fcf0d6; }
+#game .game-dock .cards:not(.kits) .part.part-illustrated,
+#game .game-dock .cards:not(.kits) .part img { width: clamp(29px, 5.3svh, 47px); height: clamp(28px, 5.1svh, 45px); }
+#game .game-dock .cards.one .card { min-height: 47px; }
+#game .socket.available::before { inset: 5px; }
+#game .socket.drop-target::before { outline-color: #ffe3a2; }
+#game .dock-actions { gap: 4px; }
+#game .dock-actions .secondary { min-height: 27px; padding: 3px 6px; }
+@media (max-height: 620px) {
+  #game.postal-shell { grid-template-rows: auto minmax(90px, 1fr) auto; }
+  #game .game-dock { padding: 3px 5px; }
+  #game .game-dock .cards { padding: 6px 5px 2px; }
+  #game .game-dock .cards .card { min-height: 58px; }
+  #game .card-tray:has(.cards:not([hidden])) { background-size: auto 34px; }
+  #game .dock-guide { min-height: 33px; }
+  #route-cards { gap: 10px 8px; }
+}
+#game #chapter-battle {
+  min-width: 0;
+  width: clamp(95px, 33vw, 150px);
+  height: clamp(37px, 5.8svh, 55px);
+  display: grid;
+  place-items: center;
+  padding: 1px 13px 0 15px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  background: url("postal/level-ticket.webp") left center / 100% 100% no-repeat;
+}
+#game #chapter-battle::after { display: none; }
+#game .dock-order {
+  background: url("postal/score-plate.webp") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  width: min(96%, 408px);
+}
+#game .dock-order .order-top { display: grid; grid-template-columns: 55% 45%; gap: 0; margin: 0; }
+#game .dock-order .order-name { justify-content: center; }
+#game .dock-order .shots { justify-content: center; border: 0; padding: 0; }
+#game .card-tray:has(.cards:not([hidden])) { background-size: auto clamp(30px, 6.3svh, 51px); }
+#game .dock-guide {
+  width: min(59%, 270px);
+  min-height: clamp(37px, 6.4svh, 53px);
+  background: url("postal/guide-paper.webp") center / 100% 100% no-repeat;
+  padding: 4px 8px 4px 15px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#game .game-dock .cards {
+  background: url("postal/card-rack.webp") center / 100% 100% no-repeat;
+  padding: 2px 8px 6px;
+}
+#game .game-dock .cards .card {
+  isolation: isolate;
+  min-height: clamp(72px, 15.1svh, 126px);
+  padding: 15px 4px 6px;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#game .game-dock .card::before {
+  inset: 0;
+  width: auto;
+  height: auto;
+  z-index: -1;
+  border-radius: 0;
+  background: url("postal/card-paper.webp") center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+#game .game-dock .card[aria-pressed="true"]::before {
+  background-image: url("postal/card-selected.webp");
+  filter: drop-shadow(0 0 3px #ffd259) brightness(1.12);
+}
+#game .game-dock .card[aria-pressed="true"]::after { top: 11px; right: 7%; }
+#game .game-dock .card:focus-visible { outline: 2px solid #6ce9d8; outline-offset: 0; }
+#game .game-dock .cards.one .card { min-height: 48px; }
+@media (max-height: 620px) {
+  #game .game-dock .cards .card { min-height: 70px; }
+  #game .dock-guide { width: 69%; }
+}
+
+#game .socket.available:not(.featured-socket):not(.drop-target):not(:focus-visible)::before {
+  inset: 34%;
+  border: 1px solid #9b7557a1;
+  background: #ffead38a;
+  box-shadow: none;
+}
+#game .socket.featured-socket::before {
+  inset: 4px;
+  border: 1px solid #147f81;
+  background: #8cf6df15;
+  box-shadow: 0 0 0 1px #69f5e5, inset 0 0 0 2px #f5ffdf;
+}
+#game .socket.drop-target::before {
+  outline: 0;
+  border: 2px solid #0d8587;
+  background: #3ffadc25;
+  box-shadow: 0 0 0 2px #74fbe2, inset 0 0 0 2px #fffce0;
+}
+#skill-drag.snapped { opacity: 0; }
+#postal-settings {
+  width: min(78%, 343px);
+  background: var(--postal-stripe) top / 100% 6px no-repeat,
+    var(--postal-stripe) bottom / 100% 6px no-repeat,
+    url("postal/oat-paper.webp") center / auto repeat;
+  border: 2px solid #bb8146;
+  box-shadow: inset 0 0 0 2px #fff0cd, 0 4px #733c23, 0 18px 40px #171d38a0;
+}
+#postal-settings .dialog-inner { padding: clamp(15px, 4.6vw, 22px); }
+#postal-settings-title { border-left: 6px solid #b64a39; padding-left: 8px; }
+#postal-settings .postal-sound span::before { content: "♬"; margin-right: 8px; }
+#postal-settings .postal-sound b {
+  position: relative;
+  min-width: 68px;
+  padding-right: 29px;
+  background: #138878;
+}
+#postal-settings .postal-sound[aria-checked="false"] b {
+  padding-right: 9px;
+  padding-left: 29px;
+  background: #6a6471;
+}
+#postal-settings .postal-sound b::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#fff3d9, #e9bb87);
+  box-shadow: 0 1px 3px #42382d6e;
+}
+#postal-settings .postal-sound[aria-checked="false"] b::after { right: auto; left: 2px; }
+#postal-settings .primary { border-radius: 999px; }
+#route-cards {
+  position: relative;
+  padding-inline: 12px;
+  border-left: 7px solid #a26133;
+  border-right: 7px solid #a26133;
+  border-top: 7px solid #d59154;
+  border-bottom: 7px solid #9a5730;
+  background: linear-gradient(to bottom, transparent calc(33.33% - 3px), #e3a56e 33.33%,
+    #a85c32 calc(33.33% + 6px), transparent calc(33.33% + 7px),
+    transparent calc(66.66% - 3px), #e3a56e 66.66%, #a85c32 calc(66.66% + 6px), transparent calc(66.66% + 7px)),
+    linear-gradient(#17264050, #17264088);
+  box-shadow: inset 2px 0 #e3ae7c, inset -2px 0 #e3ae7c, 0 3px #68401d;
+}
+#route-cards .postal-route-art img {
+  mix-blend-mode: normal;
+  mask-image: radial-gradient(ellipse 66% 68% at 50% 50%, #000 58%, transparent 100%);
+}
+
+#result .postal-receipt { position: relative; margin-top: clamp(22px, 6svh, 55px); padding-top: 27px; }
+.postal-receipt-clip {
+  position: absolute;
+  z-index: 1;
+  top: -24px;
+  left: 50%;
+  width: clamp(72px, 24vw, 110px);
+  transform: translateX(-50%);
+  clip-path: polygon(0 99%, 0 72%, 5% 58%, 24% 55%, 39% 42%, 43% 35%, 43% 19%, 49% 6%, 55% 1%, 64% 1%, 72% 7%, 77% 21%, 77% 35%, 83% 46%, 97% 56%, 100% 72%, 100% 99%);
+  filter: drop-shadow(0 2px 2px #5c2c1c);
+}
+#result .result-icon:not(.fail) {
+  width: clamp(83px, 28vw, 125px);
+  height: clamp(45px, 16vw, 66px);
+  margin-bottom: 5px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #ae4736;
+  animation: none;
+}
+#result .result-icon:not(.fail) img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #884c3655);
+}
+#result .result-icon.fail img, #result .result-icon:not(.fail) #result-icon-glyph { display: none; }
+#postal-settings .dialog-inner header .postal-round {
+  border: 0;
+  color: transparent;
+  background: url("postal/settings-close.webp") center / 106% no-repeat;
+}
+
+#dispatch .postal-home-nav {
+  background: linear-gradient(#172c5380, #142a4ea8);
+  border-top: 0;
+}
+#postal-settings {
+  background: url("postal/settings-paper.webp") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 18px 36px #0c142a94;
+}

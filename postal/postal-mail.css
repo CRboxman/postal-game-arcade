@@ -1,0 +1,370 @@
+#dispatch .postal-home-header {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: clamp(8px, 3vw, 17px);
+  min-height: 46px;
+  padding: 0 4px;
+  border-block: 1px solid #5a7eaa;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #41628b, #223b65 32%, #142349 94%);
+  box-shadow: inset 0 2px 2px #a8c3df4a, inset 0 -2px #14203b, 0 3px 7px #08142caa;
+}
+#dispatch .postal-profile { width: clamp(44px, 12.8vw, 63px); transform: scale(1.06); }
+#dispatch .postal-home-header .postal-round { width: clamp(39px, 11vw, 51px); height: auto; aspect-ratio: 1; }
+#dispatch .postal-resource {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 0 0 clamp(19px, 5.8vw, 28px);
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#dispatch .postal-resource b {
+  width: 100%;
+  min-height: clamp(23px, 6.6vw, 29px);
+  padding: 1px 3px 1px 12px;
+  border: 1px solid #deb985;
+  background: linear-gradient(#e9d7b6, #fff4d7 27%, #fff9e8 86%, #efd6aa);
+  box-shadow: inset 0 2px 3px #7e5d4840, 0 1px #7384a2, 0 2px 4px #091527;
+  font-size: clamp(.73rem, 3.2vw, 1rem);
+}
+#dispatch .postal-wallet-icon, #dispatch .postal-life-heart {
+  position: absolute;
+  z-index: 1;
+  place-self: center start;
+  left: -5px;
+  width: clamp(38px, 11.3vw, 55px);
+  transform: translateX(-2px);
+}
+#dispatch .postal-resource img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 2px #0a1429a6);
+}
+#dispatch .postal-wallet-icon .postal-wallet-add {
+  position: absolute;
+  right: -1px;
+  bottom: -2px;
+  width: 43%;
+}
+#dispatch .postal-life-heart strong {
+  padding: 0 0 4px;
+  color: #fff8e7;
+  font-size: clamp(.95rem, 4vw, 1.25rem);
+  font-weight: 950;
+  text-shadow: 0 1px 1px #561426, 0 -1px 2px #691024, 1px 0 1px #691024, -1px 0 1px #691024;
+}
+
+#game.postal-shell, #workshop:not([hidden]) {
+  grid-template-rows: auto auto minmax(92px, 1fr) auto auto;
+}
+#workshop[data-pocket="true"]:not([hidden]) {
+  grid-template-rows: auto auto auto auto auto;
+  align-content: safe center;
+  min-height: max-content;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  background-size: 100% 118%;
+}
+#workshop[data-pocket="true"] .postal-flight-hud {
+  margin-top: clamp(2px, calc((100svh - 570px) * .14), 36px);
+}
+#workshop[data-pocket="true"] .workshop-stage {
+  height: auto;
+  aspect-ratio: 560 / var(--board-height);
+  max-height: min(44svh, 400px);
+}
+#workshop[data-pocket="true"] .workshop-board { margin-top: 0; }
+#workshop[data-pocket="true"] .workshop-board::after { display: none; }
+#game.postal-shell .machine, #workshop .workshop-stage { align-items: end; }
+#game .game-dock .dock-order[aria-label="投放进度"] {
+  min-height: 0;
+  height: auto;
+  width: auto;
+  padding: 1px 5px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#game .dock-order .order-top { display: flex; }
+#game .dock-order .order-name[hidden], #game #progress[hidden] { display: none; }
+#game .dock-order #shots, #workshop .workshop-score {
+  min-height: 0;
+  padding: 2px 10px;
+  border: 1px solid #edb97f;
+  border-radius: 12px;
+  background: linear-gradient(#465c83, #243555);
+  color: #fff0d3;
+  font-size: clamp(.64rem, 2.75vw, .83rem);
+}
+#game .dock-order #shots[hidden], #game .dock-order:has(#shots[hidden]) { display: none; }
+#workshop .workshop-score {
+  width: max-content;
+  justify-self: center;
+  margin: 0;
+}
+.postal-flight-hud {
+  z-index: 1;
+  width: min(94%, 432px);
+  margin: 1px auto 0;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding-bottom: 2px;
+}
+.postal-progress-stage {
+  width: 100%;
+  min-height: 30px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 16px auto;
+  align-items: center;
+  gap: clamp(4px, 1.6vw, 8px);
+  padding: 3px 6px 3px 9px;
+  border: 1px solid #e1a66b;
+  border-radius: 30px;
+  background: linear-gradient(#4d678a, #2c426a 40%, #223450 90%);
+  box-shadow: inset 0 1px #e6d4a271, inset 0 -1px #192740, 0 2px 4px #151e3799;
+}
+.postal-goal-title, .postal-score-readout {
+  color: #fff0ce;
+  font-size: clamp(.64rem, 2.7vw, .83rem);
+  font-weight: 850;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #111c31;
+}
+.postal-score-meter {
+  position: relative;
+  overflow: hidden;
+  height: 13px;
+  border: 1px solid #8199b4;
+  border-radius: 20px;
+  background: #152643;
+  box-shadow: inset 0 2px 3px #0c172b;
+}
+.postal-score-meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), #c1d5e15c calc(20% - 1px) 20%);
+}
+.postal-score-meter i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(#fff0ac, #f0b34f 50%, #d48538);
+  transition: width .22s ease-out;
+}
+.postal-score-readout { display: none; text-align: center; font-size: clamp(.85rem, 3.1vw, 1.11rem); }
+.postal-progress-stage[data-display="number"] .postal-score-readout { display: block; }
+.postal-progress-stage[data-display="number"] .postal-score-meter {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.postal-goal-seal {
+  width: 16px;
+  aspect-ratio: 1;
+  background: url("postal/postal-stamp.webp") center / contain no-repeat;
+  filter: grayscale(.48);
+  opacity: .72;
+}
+.postal-progress-stage[data-reached="true"] .postal-goal-seal {
+  filter: drop-shadow(0 0 4px #ffd98b);
+  opacity: 1;
+}
+.postal-display-switch {
+  min-height: 0;
+  padding: 2px 6px;
+  border: 1px solid #c5915c;
+  border-radius: 8px;
+  background: linear-gradient(#fff1d6, #edc48d);
+  color: #283a56;
+  box-shadow: inset 0 1px #fff8e9, 0 1px #15233d;
+  font-size: .62rem;
+  font-weight: 850;
+}
+.postal-launch-pipe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 9px;
+  min-height: 23px;
+  min-width: 73px;
+  border: 1px solid #b98ac5;
+  border-radius: 16px;
+  background: linear-gradient(#3f305e, #322247 59%, #483361);
+  color: #ebd0ed;
+  box-shadow: inset 0 2px 2px #180f2e, 0 1px #151d3b;
+}
+.postal-pipe-title { color: #fff0d7; font-size: .59rem; font-weight: 800; }
+.postal-queue-balls { display: flex; gap: 3px; }
+.postal-queue-balls:empty { display: none; }
+.postal-queue-balls i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 23%, #fff 0 10%, #baf2e4 15%, #63c9b7 45%, #358d88 78%);
+  box-shadow: 0 1px 1px #211b39, inset -1px -1px #1e6c69;
+  animation: postal-bead-in .22s ease both;
+}
+.postal-queue-balls i:nth-child(even) {
+  background: radial-gradient(circle at 30% 23%, #fff 0 10%, #fff0bf 15%, #f7c477 45%, #bf773b 79%);
+  box-shadow: 0 1px 1px #211b39, inset -1px -1px #9c5a33;
+}
+.postal-pipe-empty { font-size: .68rem; line-height: 1; }
+@keyframes postal-bead-in { from { opacity: 0; transform: translateX(4px); } }
+
+.postal-mail-tray {
+  position: relative;
+  min-height: clamp(30px, 5.5svh, 43px);
+  margin-inline: clamp(6px, 3.4vw, 24px);
+  overflow: hidden;
+  border: 1px solid #a9673b;
+  border-top: 2px solid #efc689;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(180deg, #4c2b35, #78482f 34%, #99613d 83%, #ad754a);
+  box-shadow: inset 0 4px 5px #4c2630bb, inset 0 -2px #d89b62, 0 2px 3px #482a356b;
+}
+.postal-mail-tray canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.postal-mail-counter {
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 3px;
+  border: 1px solid #edb675b5;
+  border-radius: 7px;
+  background: #263654ef;
+  color: #fff4da;
+  font-size: .7rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.postal-mail-counter img { width: 14px; height: 14px; object-fit: contain; }
+#game .live-shot { top: 2px; }
+
+#postal-unpack {
+  position: fixed;
+  inset: var(--unpack-top, 0px) 0 auto;
+  overflow: hidden;
+  width: var(--unpack-width, 100%);
+  height: var(--unpack-height, 100svh);
+  margin: 0 auto;
+  border-radius: 0;
+  max-width: unset;
+  max-height: unset;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff1ca;
+  text-align: center;
+  isolation: isolate;
+}
+#postal-unpack[open] { animation: none; }
+#postal-unpack::backdrop {
+  background: rgba(5, 9, 20, .87);
+  backdrop-filter: none;
+  animation: postal-unpack-dim .88s ease-in-out both;
+}
+@keyframes postal-unpack-dim { from { opacity: 0; } to { opacity: 1; } }
+#postal-unpack::before {
+  content: "";
+  position: absolute;
+  inset: 12% 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, #b873372d, transparent 66%);
+  opacity: 1;
+  transition: opacity .45s ease;
+}
+#postal-unpack canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.postal-unpack-caption {
+  position: absolute;
+  z-index: 3;
+  inset: 8% 5% auto;
+  opacity: 1;
+  transition: opacity .4s ease;
+  text-shadow: 0 2px 2px #121c31, 0 0 5px #101c38;
+}
+.postal-unpack-caption h2 { margin: 0 0 6px; color: #fff2cc; font-size: clamp(1.28rem, 6vw, 1.96rem); outline: none; }
+.postal-unpack-caption span, .postal-unpack-caption b { display: block; line-height: 1.55; }
+.postal-unpack-caption b {
+  min-height: 1.55em;
+  color: #ffd874;
+  font-size: clamp(.79rem, 3.75vw, 1rem);
+}
+.postal-unpack-combo {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(7% + 54px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 136px;
+  padding: 3px 12px 3px 7px;
+  border: 1px solid #e0a750;
+  border-radius: 26px;
+  background: linear-gradient(#3c507c, #1b294c 68%, #151e3b);
+  box-shadow: inset 0 1px #ffe5ac45, 0 2px 0 #0b1428, 0 3px 12px #0b1428b3;
+  color: #ffdf91;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity .2s ease-out;
+}
+.postal-unpack-combo img { width: 29px; height: 29px; object-fit: contain; }
+.postal-unpack-combo span { font-size: .71rem; font-weight: 800; }
+.postal-unpack-combo output {
+  display: inline-block;
+  min-width: 55px;
+  color: #fff0ba;
+  font-size: clamp(1.25rem, 5.5vw, 1.65rem);
+  font-weight: 950;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: left;
+  text-shadow: 0 1px #7c491e, 0 0 8px #ffca5866;
+}
+#postal-unpack:is([data-phase="fade"], [data-phase="highlight"], [data-phase="lift"]) .postal-unpack-combo { opacity: 0; }
+
+#postal-unpack-continue {
+  position: absolute;
+  z-index: 3;
+  bottom: 7%;
+  left: 50%;
+  min-height: 42px;
+  transform: translateX(-50%);
+  transition: opacity .35s ease;
+}
+#postal-unpack-continue:active { transform: translate(-50%, 2px); }
+#postal-unpack:is([data-phase="fade"], [data-phase="highlight"]) .postal-unpack-caption,
+#postal-unpack[data-phase="fade"] #postal-unpack-continue,
+#postal-unpack[data-phase="fade"]::before { opacity: 0; }
+#postal-unpack[data-phase="fade"] #postal-unpack-continue { pointer-events: none; }
+#postal-unpack[data-phase="fade"] #postal-unpack-continue:focus-visible { opacity: 1; }
+#postal-unpack[data-phase="done"] #postal-unpack-continue {
+  min-width: 124px;
+  border-color: #e4ae62;
+  background: linear-gradient(#526f9e, #223b67 64%, #1a2d55);
+  box-shadow: inset 0 1px #c0cce689, 0 2px #a57649;
+  color: #fff1ca;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postal-score-meter i, #postal-unpack::before, .postal-unpack-caption, .postal-unpack-combo, #postal-unpack-continue { transition: none; }
+  .postal-queue-balls i, #postal-unpack::backdrop { animation: none; }
+}

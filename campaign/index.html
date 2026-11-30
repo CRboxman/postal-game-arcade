@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8e9ff">
+  <meta name="description" content="摆好机关，放出弹珠。撞木箱、接连锁，一起冲高分。">
+  <title>弹珠乐园 · 闯关试玩</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="campaign.css">
+  <link rel="preload" href="playground-cover.webp" as="image">
+  <script src="maps.js" defer></script>
+  <script src="physics.js" defer></script>
+  <script src="orders.js" defer></script>
+  <script src="board.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="campaign.js" defer></script>
+  <script src="stage-fx.js" defer></script>
+  <script src="campaign-ui.js" defer></script>
+</head>
+<body>
+  <div id="campaign-atmosphere" class="campaign-atmosphere" aria-hidden="true" hidden></div>
+  <main class="dispatch" id="dispatch">
+    <header class="dispatch-hero">
+      <div class="dispatch-copy">
+        <div class="brand-mark" aria-hidden="true"><span></span></div>
+        <h1 id="dispatch-title" tabindex="-1">弹珠乐园</h1>
+        <p>摆个机关，放一投。<br>看弹珠能玩出什么花样！</p>
+      </div>
+    </header>
+    <div class="campaign-entry">
+      <button id="campaign-start" class="play-button" type="button">
+        <span aria-hidden="true">▶</span><span><strong>开始闯关</strong><small id="campaign-start-sub">软糖坡 · 第 1 关</small></span>
+      </button>
+      <button id="campaign-levels" class="soft-button" type="button">选关</button>
+      <button id="campaign-shop" class="soft-button" type="button">外观</button>
+      <button id="campaign-night" class="soft-button night-entry" type="button">
+        <span aria-hidden="true">♫</span><strong>节拍夜场</strong><small id="campaign-night-sub">4 关 · 碰撞会打拍</small>
+      </button>
+    </div>
+    <section class="dispatch-routes" aria-labelledby="routes-title">
+      <h2 id="routes-title">街机模式</h2>
+      <div id="route-cards" class="route-cards"></div>
+    </section>
+  </main>
+  <main id="campaign" class="campaign" hidden>
+    <header class="campaign-nav">
+      <button id="campaign-back" class="soft-button square-button" type="button" aria-label="返回">‹</button>
+      <h1 id="campaign-heading" tabindex="-1">弹珠乐园</h1>
+      <button id="campaign-audio" class="soft-button square-button audio-button" type="button" aria-label="游戏声音" aria-pressed="true">♪</button>
+      <div id="campaign-wallet" class="wallet" aria-label="装饰币"><span aria-hidden="true">●</span> <b id="campaign-coins">0</b></div>
+    </header>
+    <section id="campaign-map" class="chapter-list" aria-labelledby="campaign-heading" hidden></section>
+    <section id="campaign-play" aria-labelledby="campaign-heading" hidden>
+      <div class="goal-card">
+        <div class="goal-line"><span class="goal-icon" aria-hidden="true">✦</span><strong id="campaign-goal"></strong></div>
+        <div class="turn-line"><span id="campaign-turn"></span><span id="campaign-terrain" class="terrain-chip" hidden></span><span id="campaign-score"></span></div>
+        <ul id="campaign-steps" class="goal-steps" aria-label="本投目标进度" aria-live="polite"></ul>
+        <div id="campaign-timing" class="beat-timing" hidden>
+          <span id="campaign-timing-note" role="status"></span><span class="timing-track" aria-hidden="true"><i></i></span>
+        </div>
+      </div>
+      <div class="campaign-machine" id="campaign-machine" data-theme="mint">
+        <div class="machine-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="campaign-board" id="campaign-board">
+          <canvas id="campaign-canvas" aria-label="弹珠棋盘"></canvas>
+          <div id="campaign-sockets" class="campaign-sockets"></div>
+          <span id="campaign-burst" class="campaign-burst" hidden></span>
+        </div>
+      </div>
+      <div class="campaign-control" id="campaign-control">
+        <div class="campaign-tools">
+          <button id="campaign-part" class="soft-button part-button" type="button" hidden></button>
+          <div id="campaign-aim" class="campaign-aim" role="group" aria-label="发射方向" hidden>
+            <button class="soft-button" type="button" data-direction="-1" aria-label="向左发射">↖</button>
+            <button class="soft-button" type="button" data-direction="0" aria-label="默认方向">↑</button>
+            <button class="soft-button" type="button" data-direction="1" aria-label="向右发射">↗</button>
+          </div>
+          <button id="campaign-hint" class="text-button" type="button">提示</button>
+          <button id="campaign-undo" class="text-button" type="button" hidden>撤销</button>
+        </div>
+        <p id="campaign-note" class="campaign-note" aria-live="polite"></p>
+        <button id="campaign-drop" class="play-button drop-button" type="button">放弹珠</button>
+        <div class="review-actions" id="campaign-review-actions" hidden>
+          <button id="campaign-trail" class="text-button" type="button" aria-pressed="true">上投球路</button>
+          <button id="campaign-practice" class="text-button practice-button" type="button" hidden>挪一件，重试上一投</button>
+        </div>
+      </div>
+    </section>
+    <section id="campaign-result" class="campaign-result" aria-labelledby="campaign-heading" hidden>
+      <div class="result-emblem" id="campaign-result-icon" aria-hidden="true">★</div>
+      <p id="campaign-result-goal"></p>
+      <ul id="campaign-result-steps" class="goal-steps" aria-label="本投达成情况"></ul>
+      <p id="campaign-result-tip" class="campaign-note result-tip" hidden></p>
+      <div class="campaign-stats" id="campaign-result-stats"></div>
+      <div id="campaign-rewards" class="campaign-rewards" hidden></div>
+      <small id="campaign-medal-goal" class="medal-goal" hidden></small>
+      <button id="campaign-continue" class="play-button drop-button" type="button"></button>
+      <button id="campaign-ad" class="soft-button ad-button" type="button" hidden></button>
+      <button id="campaign-repeat" class="text-button practice-button" type="button" hidden>挪一件，重试这一投</button>
+    </section>
+    <section id="campaign-store" class="campaign-store" aria-labelledby="campaign-heading" hidden>
+      <div class="store-preview">
+        <div class="store-preview-head"><strong id="store-preview-title">预览外观</strong><button id="store-preview-drop" class="soft-button" type="button">试放一投</button></div>
+        <canvas id="store-canvas" aria-label="同一物理棋盘上的外观预览"></canvas>
+      </div>
+      <div id="store-items" class="store-items"></div>
+    </section>
+    <dialog id="campaign-dialog" class="campaign-dialog" aria-labelledby="campaign-dialog-title">
+      <form method="dialog">
+        <div class="dialog-icon" aria-hidden="true">✦</div>
+        <h2 id="campaign-dialog-title"></h2>
+        <p id="campaign-dialog-detail"></p>
+        <button id="campaign-dialog-ok" value="confirm" class="play-button drop-button"></button>
+        <button value="cancel" class="text-button practice-button">取消</button>
+      </form>
+    </dialog>
+  </main>
+  <main class="game" id="game" hidden>
+    <header class="masthead">
+      <div class="brand-mark" aria-hidden="true"><span></span></div>
+      <h1 id="map-title">软糖坡</h1>
+      <div class="toolbar">
+        <button id="maps" class="icon-button map-button" type="button" aria-label="存档并返回棋盘列表">棋盘</button>
+        <button id="sound" class="icon-button" type="button" aria-label="音效" aria-pressed="true">音效</button>
+        <button id="help" class="icon-button" type="button" aria-label="玩法说明">?</button>
+
+      </div>
+    </header>
+
+    <section class="order" aria-label="目标进度">
+      <div class="order-top">
+        <div class="order-name">
+          <span id="stage-label" class="day">目标 1 / 3</span>
+          <strong id="production-label">得分</strong>
+          <span id="stage-banner" class="stage-banner" hidden></span>
+        </div>
+        <div class="order-count"><b id="count">0</b><span> / <span id="target">38</span></span></div>
+      </div>
+      <div id="progress" class="progress" role="progressbar" aria-label="累计得分" aria-valuemin="0" aria-valuenow="0" aria-valuemax="38"><div></div></div>
+      <div class="badge-progress"><span id="badge-detail"></span><b id="badge-value"></b></div>
+      <div id="route-progress" class="badge-progress focus-progress" hidden><span id="route-caption"></span><b id="route-value"></b></div>
+    </section>
+
+    <div class="machine">
+      <div class="machine-tools" id="machine-tools" aria-label="棋盘视野">
+        <button id="jump-top" type="button">上方</button>
+        <button id="jump-bottom" type="button">下方</button>
+        <button id="board-zoom" type="button" aria-pressed="false">全盘</button>
+      </div>
+      <div class="board-view" id="board-view" tabindex="0" aria-label="弹珠棋盘，可上下滚动">
+        <div class="board" id="board">
+          <canvas id="factory" aria-hidden="true"></canvas>
+          <div id="sockets" class="sockets" aria-label="安装位"></div>
+        </div>
+      </div>
+      <p id="terrain-key" class="terrain-key" aria-label="本局障碍"></p>
+      <output id="live-shot" class="live-shot" aria-live="off" hidden>本投 <b id="live-score">+0</b><span class="live-bottom" id="live-bottom"></span><span id="assist-pill" class="assist-pill" hidden>疏通导轨</span></output>
+      <div id="chain" class="chain" aria-hidden="true" hidden></div>
+    </div>
+
+    <section class="controls" aria-label="弹珠操作">
+      <div class="phase-line">
+        <strong id="phase">准备放球</strong>
+        <div id="shots" class="shots" aria-label="剩余投放"><span id="shots-count">第 1 / 6 投</span><span id="pips" class="pips" aria-hidden="true"></span></div>
+      </div>
+      <div class="hint" aria-live="polite">
+        <p id="hint-message">选一组，把两件机关摆上去。</p>
+        <strong id="last-score" class="last-score" hidden></strong>
+      </div>
+      <p id="shot-takeaway" class="shot-takeaway" hidden></p>
+      <p id="placement-result" class="placement-result" hidden></p>
+      <p id="placement-plan" class="placement-result" hidden></p>
+      <div id="placement-key" class="placement-key" hidden aria-label="空位触发提示">
+        <span id="placement-pending">估计空位触发机会…</span>
+        <div id="placement-levels" hidden>
+          <span data-level="high">较易</span><span data-level="medium">有机会</span><span data-level="low">较少</span>
+        </div>
+      </div>
+      <div id="review-steps" class="review-steps" hidden>
+        <button type="button" id="review-prev" class="secondary">上一投</button>
+        <b id="review-position"></b>
+        <button type="button" id="review-next" class="secondary">下一投</button>
+      </div>
+      <div class="cards" id="cards" hidden aria-label="可选机关"></div>
+      <section id="placement-options" class="placement-options" aria-label="候选位置" hidden>
+        <div id="placement-choices"></div>
+        <small id="placement-caption"></small>
+      </section>
+      <fieldset id="launch-aim" class="launch-aim" aria-describedby="launch-help" hidden>
+        <legend>发球方向</legend>
+        <div class="aim-options">
+          <button type="button" data-aim="-1" aria-pressed="false">偏左</button>
+          <button type="button" data-aim="0" aria-pressed="true">均衡</button>
+          <button type="button" data-aim="1" aria-pressed="false">偏右</button>
+        </div>
+        <p id="launch-help" class="launch-help" hidden>调整多数起始球的出射方向。</p>
+      </fieldset>
+      <section id="shot-receipt" class="shot-receipt" aria-labelledby="receipt-title" hidden>
+        <h3 id="receipt-title">本投得分</h3>
+        <dl id="receipt-values"></dl>
+      </section>
+      <div class="action-row">
+        <button type="button" id="skip-guide" class="secondary" hidden>跳过教学</button>
+        <button type="button" id="extra-throw" class="secondary" hidden>加投冲纪录</button>
+        <button type="button" id="undo" class="secondary" hidden>撤回安装</button>
+        <button type="button" id="reroll" class="secondary" hidden>换牌</button>
+        <button type="button" id="move" class="secondary" hidden>挪一件</button>
+        <button type="button" id="pause" class="secondary" hidden>暂停</button>
+        <button type="button" id="primary" class="primary">投一颗</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="instructions" aria-labelledby="instructions-title">
+    <div class="dialog-inner">
+      <h2 id="instructions-title">怎么玩</h2>
+      <p>第一次来，可以在软糖坡学两投。也可以直接选棋盘，摆两件机关就开玩。</p>
+      <p>前两轮各有一次机会摆两件机关。开球前可以改方向，选好机关后，可以试算它会不会被撞到，或者能和谁接力。</p>
+      <p>每档最多两投，达标即推进。第一轮达标后可以选一种玩法。玩法目标提前完成，可以多摆一件。最后一轮提前达标还能加投一次。</p>
+      <p>进底下的箱子会多得分，金箱分数最高。碰到木箱会撞碎得 8 分，下一投木箱会回来。</p>
+      <p>弹跳钮让球往上蹦，分流舵横推，缓速垫减速，金星钉让球再加分。</p>
+      <p>结算会显示总分和最长连锁。</p>
+      <div class="result-actions">
+        <form method="dialog"><button class="primary">继续</button></form>
+      </div>
+    </div>
+  </dialog>
+  <main id="result" class="result-screen" aria-labelledby="result-title" hidden>
+    <header class="result-heading">
+      <div id="result-icon" class="result-icon" aria-hidden="true">✓</div>
+      <h2 id="result-title" tabindex="-1"></h2>
+      <p id="result-detail"></p>
+    </header>
+    <button type="button" id="retry-shot" class="secondary retry-shot" hidden>挪一件，重试最后一投</button>
+    <div class="dual-gauges">
+      <section class="gauge output">
+        <h3>目标得分</h3>
+        <div class="gauge-track" id="output-meter" role="meter" aria-label="目标得分">
+          <div class="gauge-fill"></div>
+        </div>
+        <div class="result-total"><b id="result-count">0</b><span> / <span id="result-target"></span></span></div>
+        <strong id="output-badge" class="reward"></strong>
+      </section>
+      <section class="gauge combo">
+        <h3>最长连锁</h3>
+        <div class="gauge-track" id="combo-meter" role="meter" aria-label="最长连锁">
+          <div class="gauge-fill"></div>
+        </div>
+        <div class="result-total"><b id="result-chain">0</b><span> 次触发</span></div>
+        <strong id="combo-badge" class="reward"></strong>
+      </section>
+    </div>
+    <div class="run-totals"><span>入箱 <b id="result-drains"></b> 颗</span><span>入箱奖励 <b id="result-bottom"></b></span></div>
+    <p id="result-badge-line" class="result-dispatch-badge"></p>
+    <p id="result-route" class="result-dispatch-badge" hidden></p>
+    <section id="shot-history" class="shot-history" aria-labelledby="history-title" hidden>
+      <h3 id="history-title">每投得分</h3>
+      <div id="history-shots" class="history-shots"></div>
+    </section>
+    <button type="button" id="best-chain-review" class="secondary best-chain-review" hidden></button>
+    <div class="result-actions result-levers">
+      <button type="button" class="primary lever" id="replay">换点布置</button>
+      <button type="button" id="replay-same" class="secondary lever">照原样重玩</button>
+      <button type="button" class="secondary lever" id="review">回看球路</button>
+      <button type="button" class="secondary lever" id="result-maps">选个棋盘</button>
+    </div>
+  </main>
+</body>
+</html>

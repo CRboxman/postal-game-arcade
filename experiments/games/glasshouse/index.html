@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>穹顶复苏 · Glasshouse</title>
+<link rel="stylesheet" href="../play.css"><link rel="stylesheet" href="glasshouse.css">
+<script src="../play.js" defer></script><script src="glasshouse.js" defer></script>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <a class="icon-btn" href="../../index.html" aria-label="返回游戏展厅">‹</a>
+    <div class="logo"><strong>穹顶复苏</strong><small>GLASSHOUSE</small></div>
+    <button id="sound" class="icon-btn" type="button" aria-label="静音">♪</button>
+    <button id="pause" class="icon-btn" type="button" aria-label="暂停" disabled>Ⅱ</button>
+  </header>
+  <section class="garden-head" aria-label="培育任务">
+    <div class="calendar"><span id="room-name">苔光厅</span><strong id="days">余 11 次</strong></div>
+    <div class="goals" id="goals"></div>
+  </section>
+  <section class="scene" aria-label="温室">
+    <div class="weather" id="weather"><span id="weather-icon" aria-hidden="true">✦</span><span id="forecast">下次 · 薄云</span></div>
+    <div class="sunbeams" aria-hidden="true"></div>
+    <div class="garden-wrap"><div id="garden" aria-label="育苗床"></div></div>
+    <div class="garden-message" id="message" role="status">先选工具，再点地块。</div>
+    <div id="effects" aria-hidden="true"></div>
+    <div class="overlay" id="lobby">
+      <div class="panel">
+        <div class="eyebrow">THE BOTANICAL SEASONS</div>
+        <h1>穹顶复苏</h1>
+        <p>选择种子，在地块播种。浇水润及相邻格。蕨类给兰花遮荫，睡莲只在水池生长。</p>
+        <div class="choices" id="rooms" aria-label="选择温室"></div>
+        <p class="choice-detail" id="room-detail"></p>
+        <button class="primary" id="start" type="button">进入温室</button>
+      </div>
+    </div>
+    <div class="overlay" id="modal" hidden>
+      <div class="panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div id="modal-eyebrow" class="eyebrow"></div>
+        <h2 id="modal-title"></h2>
+        <p id="modal-text"></p>
+        <div id="result-note" hidden></div>
+        <button id="modal-primary" class="primary" type="button"></button>
+        <button id="modal-undo" class="action" type="button" hidden>撤销最后一步</button>
+        <button id="modal-back" class="action" type="button">返回温室选择</button>
+      </div>
+    </div>
+  </section>
+  <div class="tools" aria-label="选择培育工具">
+    <button data-tool="water" type="button" disabled><canvas width="56" height="56" aria-hidden="true"></canvas><span>浇水</span><b></b></button>
+    <button data-tool="fern" type="button" disabled><canvas width="56" height="56" aria-hidden="true"></canvas><span>蕨</span><b></b></button>
+    <button data-tool="orchid" type="button" disabled><canvas width="56" height="56" aria-hidden="true"></canvas><span>兰</span><b></b></button>
+    <button data-tool="lily" type="button" disabled><canvas width="56" height="56" aria-hidden="true"></canvas><span>莲</span><b></b></button>
+    <button id="wait" type="button" disabled aria-label="观察一天，推进时间"><span aria-hidden="true" class="undo-icon">☼</span><span>观测</span></button>
+    <button id="undo" type="button" disabled aria-label="撤销上一个动作"><span aria-hidden="true" class="undo-icon">↶</span><span>撤销</span></button>
+  </div>
+  <p id="tool-detail" class="tool-detail"></p>
+</main>
+</body>
+</html>

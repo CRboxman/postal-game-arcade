@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071c22"><title>夜班信号 · 港区调度室</title><link rel="stylesheet" href="style.css"><script defer src="port.js"></script><script defer src="render.js"></script><script defer src="signal.js"></script></head><body><main>
+<header><a href="../../index.html" aria-label="返回游戏合集">‹ 合集</a><span>N I G H T &nbsp; S I G N A L</span><button id="audio" aria-label="打开声音">声 · 关</button></header>
+<div class="mast"><div><small>PORT RAILWAY AUTHORITY</small><h1>夜班信号</h1></div><div class="clock"><i></i> <span id="clock">23:40</span><button id="roster" aria-pressed="false">今日班表 ⇄</button></div></div>
+<nav aria-label="班次选择"></nav>
+<section class="panel"><div class="maphead"><span><i></i> 港务铁路 · 实时调度</span><strong id="status">待发车</strong></div><div id="stage"><canvas aria-label="轨道分岔与带目的地标记的列车"></canvas><div id="switches"></div></div>
+<div class="strip"><div><small>进线顺序</small><div id="queue"></div></div><div class="stat"><small>正点抵站</small><b id="count">0 / 4</b></div></div></section>
+<section class="console"><div class="line"><h2 id="shift"></h2><span id="fault"></span></div><p id="log" aria-live="polite"></p><div class="controls"><button id="go"></button><button id="speed" aria-label="切换调度速度">1×</button></div></section>
+</main></body></html>
